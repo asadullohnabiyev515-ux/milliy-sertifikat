@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""EduTest: har kunlik rasmli e'lon posti (motivatsiya / imtihon maslahati).
+
+Ishlatish:
+    python3 tools/post/kunlik_post.py                 # bugungi post
+    python3 tools/post/kunlik_post.py --sana 2026-12-01
+    python3 tools/post/kunlik_post.py --hammasi 30    # keyingi 30 kunlik postlar
+
+Natija: tools/post/chiqish/<sana>.png (1080x1350) va <sana>.txt (izoh matni).
+Kerak: pip install pillow
+"""
+import argparse
+import datetime as dt
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1080, 1350
+BU = os.path.dirname(os.path.abspath(__file__))
+FONT_PAPKALAR = [
+    "/usr/share/fonts/opentype/inter",
+    "/usr/share/fonts/truetype/dejavu",
+    os.path.join(BU, "shrift"),
+]
+HAFTA = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]
+OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust",
+         "sentabr", "oktabr", "noyabr", "dekabr"]
+
+# (sarlavha, matn) — kun tartibi bilan aylanadi (kun raqami % uzunlik)
+MASLAHATLAR = [
+    ("Kichik qadam", "Kuniga 20 ta test yechish — oyiga 600 ta. Muntazamlik katta natija beradi."),
+    ("Xatolar ustida ishla", "Noto'g'ri javobni yozib bor. Xato — eng yaxshi o'qituvchi."),
+    ("Vaqtni boshqar", "Testni soat bilan yech. Imtihonda tezlik ham bilim kabi muhim."),
+    ("Avval osonini", "Qiyin savolda tiqilib qolma. Osonlarini yech, keyin qaytib kel."),
+    ("Uyqu — bilim", "Imtihon oldidan 7-8 soat uxla. Charchagan miya xato qiladi."),
+    ("Bugun boshla", "\"Ertaga boshlayman\" — eng qimmat so'z. Bugun 1 ta mavzu tugat."),
+    ("Qayta takrorla", "O'rgangan mavzuni 1, 3 va 7 kundan keyin takrorla — xotirada mustahkam qoladi."),
+    ("Formulani yoz", "O'qima — yozib chiq. Qo'lda yozilgan formula esda uzoq qoladi."),
+    ("Maqsading aniq bo'lsin", "Necha ball kerak? Raqamni yozib, ko'rinadigan joyga qo'y."),
+    ("Telefonni chetga", "25 daqiqa diqqat, 5 daqiqa dam. Pomodoro usuli sinab ko'r."),
+    ("O'zingni solishtirma", "Kecha o'zingdan yaxshi bo'lish — yagona to'g'ri musobaqa."),
+    ("Savolni oxirigacha o'qi", "Ko'p xato shoshilishdan chiqadi. \"EMAS\", \"FAQAT\" so'zlariga e'tibor ber."),
+    ("Suv ich", "Miya ishlashi uchun suv kerak. O'qish stolida doim bir stakan suv bo'lsin."),
+    ("Boshqalarga tushuntir", "Mavzuni do'stingga tushuntira olsang — o'zlashtirgan bo'lasan."),
+    ("Zaif mavzuni top", "Test natijasida eng ko'p xato qilgan mavzuni belgilab, o'sha bilan boshla."),
+    ("Charchasang — dam ol", "Dam olish — bekorchilik emas. Yuguring, sayr qiling, qaytib o'qing."),
+    ("Rejang bo'lsin", "Ertalab kun rejasini yoz: 3 ta asosiy vazifa. Kechqurun belgilab chiq."),
+    ("Savol berishdan uyalma", "Tushunmagan joyingni so'ra. Bir savol — bir haftalik vaqt tejaydi."),
+    ("Sinov imtihoni", "Haftada bir marta to'liq variantni imtihon sharoitida yech."),
+    ("Ishon", "Sen o'ylagandan ko'ra kuchliroqsan. Davom et — natija albatta keladi."),
+    ("Ertalab o'qi", "Eng qiyin mavzuni ertalab o'qi — miya eng tetik vaqtda."),
+    ("Ko'p emas, sifatli", "10 soat shunchaki o'tirgandan ko'ra 3 soat chuqur ishlash yaxshi."),
+    ("Yozma ishga tayyorlan", "Masala yechimini bosqichma-bosqich yoz — har bosqichga ball beriladi."),
+    ("Sabr", "Natija bir kunda kelmaydi. Ammo har bir kun hisobga olinadi."),
+    ("Javobni tekshir", "Vaqt qolsa, belgilagan javoblaringni bir bor qayta ko'rib chiq."),
+    ("Rejimni saqla", "Har kuni bir vaqtda o'qi. Odat — iroda zaiflashganda ham ishlaydi."),
+    ("Keraksizdan qoch", "Ijtimoiy tarmoq vaqti rejalashtirilmasa, soatlarni yutib yuboradi."),
+    ("Jadvalni yodlama, tushun", "Mantiqni anglagan odam formulani unutmaydi."),
+    ("Bugungi g'alaba", "Bugun nimani o'rgandingiz? Bitta narsa bo'lsa ham — bu g'alaba."),
+    ("Birga o'qish", "Maqsadi o'xshash do'st bilan savol-javob qilib turing."),
+    ("Imtihon kuni", "Hujjat, ruchka, suv — kechasi tayyorlab qo'y. Xotirjam bo'l."),
+]
+
+
+def shrift(nom, olcham):
+    nomlar = {
+        "qalin": ["Inter-ExtraBold.otf", "Inter-Bold.otf", "DejaVuSans-Bold.ttf"],
+        "oddiy": ["Inter-Medium.otf", "Inter-Regular.otf", "DejaVuSans.ttf"],
+    }[nom]
+    for papka in FONT_PAPKALAR:
+        for n in nomlar:
+            yol = os.path.join(papka, n)
+            if os.path.exists(yol):
+                return ImageFont.truetype(yol, olcham)
+    return ImageFont.load_default()
+
+
+def qatorlarga(draw, matn, font, maks):
+    sozlar, qatorlar, joriy = matn.split(), [], ""
+    for s in sozlar:
+        sinov = (joriy + " " + s).strip()
+        if draw.textlength(sinov, font=font) <= maks:
+            joriy = sinov
+        else:
+            qatorlar.append(joriy)
+            joriy = s
+    if joriy:
+        qatorlar.append(joriy)
+    return qatorlar
+
+
+def gradient():
+    img = Image.new("RGB", (W, H))
+    px = img.load()
+    a, b = (30, 58, 138), (29, 78, 216)  # EduTest ko'k ranglari
+    for y in range(H):
+        t = y / (H - 1)
+        c = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+        for x in range(W):
+            px[x, y] = c
+    return img
+
+
+def chiz(sana, yol):
+    kun = sana.toordinal()
+    sarlavha, matn = MASLAHATLAR[kun % len(MASLAHATLAR)]
+    img = gradient().convert("RGBA")
+
+    deko = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(deko)
+    d.ellipse((W - 520, -260, W + 260, 520), fill=(255, 255, 255, 22))
+    d.ellipse((-300, H - 480, 420, H + 240), fill=(255, 255, 255, 18))
+    img = Image.alpha_composite(img, deko)
+    d = ImageDraw.Draw(img)
+
+    PAD = 90
+    # yuqori: brend + sana
+    d.text((PAD, 90), "EduTest", font=shrift("qalin", 52), fill="white")
+    sana_matn = f"{HAFTA[sana.weekday()]}, {sana.day}-{OYLAR[sana.month - 1]}"
+    f = shrift("oddiy", 36)
+    d.text((W - PAD - d.textlength(sana_matn, font=f), 102), sana_matn, font=f, fill=(199, 210, 254))
+
+    # belgi
+    d.rounded_rectangle((PAD, 300, PAD + 150, 316), radius=8, fill=(250, 204, 21))
+    d.text((PAD, 350), "KUNLIK MASLAHAT", font=shrift("qalin", 34), fill=(250, 204, 21))
+
+    # sarlavha
+    y = 430
+    fs = shrift("qalin", 92)
+    for q in qatorlarga(d, sarlavha, fs, W - 2 * PAD):
+        d.text((PAD, y), q, font=fs, fill="white")
+        y += 112
+
+    # matn
+    y += 30
+    fm = shrift("oddiy", 48)
+    for q in qatorlarga(d, matn, fm, W - 2 * PAD):
+        d.text((PAD, y), q, font=fm, fill=(224, 231, 255))
+        y += 70
+
+    # past: chaqiriq
+    d.rounded_rectangle((PAD, H - 230, W - PAD, H - 110), radius=60, fill="white")
+    fb = shrift("qalin", 44)
+    t = "Bugungi testni yech  →"
+    d.text(((W - d.textlength(t, font=fb)) / 2, H - 198), t, font=fb, fill=(30, 58, 138))
+
+    img.convert("RGB").save(yol, "PNG")
+    return sarlavha, matn
+
+
+def izoh(sana, sarlavha, matn):
+    return (f"💡 Kunlik maslahat — {sana.day}-{OYLAR[sana.month - 1]}\n\n"
+            f"{sarlavha}\n{matn}\n\n"
+            "📝 Bugungi testni EduTest'da yeching va natijangizni ko'ring!\n\n"
+            "#edutest #milliysertifikat #tayyorgarlik")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    p.add_argument("--sana", help="YYYY-MM-DD (standart: bugun)")
+    p.add_argument("--hammasi", type=int, metavar="N", help="N kunlik postlarni ketma-ket yasash")
+    p.add_argument("--chiqish", default=os.path.join(BU, "chiqish"))
+    a = p.parse_args()
+
+    boshi = dt.date.fromisoformat(a.sana) if a.sana else dt.date.today()
+    os.makedirs(a.chiqish, exist_ok=True)
+    for i in range(a.hammasi or 1):
+        s = boshi + dt.timedelta(days=i)
+        png = os.path.join(a.chiqish, f"{s.isoformat()}.png")
+        sar, mat = chiz(s, png)
+        with open(os.path.join(a.chiqish, f"{s.isoformat()}.txt"), "w", encoding="utf-8") as f:
+            f.write(izoh(s, sar, mat))
+        print(png)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
