@@ -45,6 +45,7 @@ def natija_sanasi():
 # Tasdiqlangan kunlik matnlar (sarlavhasiz). Sana bo'yicha; bo'lmasa MASLAHATLAR ishlatiladi.
 MATNLAR = {
     dt.date(2026, 11, 29): "Imtihon tugadi, eng qiyin qismi ortda qoldi. Endi kutish boshlandi, u ham o'zicha imtihon.",
+    dt.date(2026, 11, 30): "Natijani tezlatib bo'lmaydi. Telefon ham tezlatmaydi, faqat batareyani tugatadi.",
 }
 
 # (sarlavha, matn) — kun tartibi bilan aylanadi (kun raqami % uzunlik)
