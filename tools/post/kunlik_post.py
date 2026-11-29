@@ -194,10 +194,27 @@ def izoh(sana, sarlavha, matn):
             "#edutest #milliysertifikat #tayyorgarlik")
 
 
+def telegramga_yubor(png, matn):
+    """TG_BOT_TOKEN va TG_POST_CHAT_ID (kanal/guruh ID yoki @nom) muhit o'zgaruvchilaridan olinadi."""
+    import httpx
+    token = os.environ.get("TG_BOT_TOKEN")
+    chat = os.environ.get("TG_POST_CHAT_ID")
+    if not token or not chat:
+        sys.exit("TG_BOT_TOKEN va TG_POST_CHAT_ID o'rnatilmagan")
+    with open(png, "rb") as f:
+        r = httpx.post(f"https://api.telegram.org/bot{token}/sendPhoto",
+                       data={"chat_id": chat, "caption": matn[:1024]},
+                       files={"photo": ("post.png", f, "image/png")}, timeout=60)
+    if r.status_code != 200:
+        sys.exit(f"Telegram xatosi: {r.status_code} {r.text[:200]}")
+    print("Telegramga yuborildi")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--sana", help="YYYY-MM-DD (standart: bugun)")
     p.add_argument("--hammasi", type=int, metavar="N", help="N kunlik postlarni ketma-ket yasash")
+    p.add_argument("--telegram", action="store_true", help="Yasalgan postni Telegramga yuborish")
     p.add_argument("--chiqish", default=os.path.join(BU, "chiqish"))
     a = p.parse_args()
 
@@ -210,6 +227,11 @@ def main():
         with open(os.path.join(a.chiqish, f"{s.isoformat()}.txt"), "w", encoding="utf-8") as f:
             f.write(izoh(s, sar, mat))
         print(png)
+        if a.telegram:
+            if s > natija_sanasi():
+                print("Natija sanasi o'tgan — yuborilmadi")
+            else:
+                telegramga_yubor(png, izoh(s, sar, mat))
 
 
 if __name__ == "__main__":
