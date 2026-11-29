@@ -42,6 +42,11 @@ def natija_sanasi():
     return s
 
 
+# Tasdiqlangan kunlik matnlar (sarlavhasiz). Sana bo'yicha; bo'lmasa MASLAHATLAR ishlatiladi.
+MATNLAR = {
+    dt.date(2026, 11, 29): "Imtihon tugadi, eng qiyin qismi ortda qoldi. Endi kutish boshlandi, u ham o'zicha imtihon.",
+}
+
 # (sarlavha, matn) — kun tartibi bilan aylanadi (kun raqami % uzunlik)
 MASLAHATLAR = [
     ("Kichik qadam", "Kuniga 20 ta test yechish — oyiga 600 ta. Muntazamlik katta natija beradi."),
@@ -119,7 +124,10 @@ def gradient():
 
 def chiz(sana, yol):
     kun = sana.toordinal()
-    sarlavha, matn = MASLAHATLAR[kun % len(MASLAHATLAR)]
+    if sana in MATNLAR:
+        sarlavha, matn = "", MATNLAR[sana]
+    else:
+        sarlavha, matn = MASLAHATLAR[kun % len(MASLAHATLAR)]
     img = gradient().convert("RGBA")
 
     deko = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -138,21 +146,21 @@ def chiz(sana, yol):
 
     # belgi
     d.rounded_rectangle((PAD, 300, PAD + 150, 316), radius=8, fill=(250, 204, 21))
-    d.text((PAD, 350), "KUNLIK MASLAHAT", font=shrift("qalin", 34), fill=(250, 204, 21))
-
-    # sarlavha
-    y = 430
-    fs = shrift("qalin", 92)
-    for q in qatorlarga(d, sarlavha, fs, W - 2 * PAD):
-        d.text((PAD, y), q, font=fs, fill="white")
-        y += 112
-
-    # matn
-    y += 30
-    fm = shrift("oddiy", 48)
+    y = 380
+    if sarlavha:
+        d.text((PAD, 350), "KUNLIK MASLAHAT", font=shrift("qalin", 34), fill=(250, 204, 21))
+        y = 430
+        fs = shrift("qalin", 92)
+        for q in qatorlarga(d, sarlavha, fs, W - 2 * PAD):
+            d.text((PAD, y), q, font=fs, fill="white")
+            y += 112
+        y += 30
+        fm, rang, qadam = shrift("oddiy", 48), (224, 231, 255), 70
+    else:  # faqat matn: katta va ko'zga tashlanadigan
+        fm, rang, qadam = shrift("qalin", 68), "white", 92
     for q in qatorlarga(d, matn, fm, W - 2 * PAD):
-        d.text((PAD, y), q, font=fm, fill=(224, 231, 255))
-        y += 70
+        d.text((PAD, y), q, font=fm, fill=rang)
+        y += qadam
 
     # past: natijagacha qolgan kun
     nat = natija_sanasi()
@@ -182,7 +190,7 @@ def izoh(sana, sarlavha, matn):
     bosh = (f"⏳ Milliy sertifikat natijasiga {qoldi} kun qoldi!\n"
             f"(22-noyabr imtihoni natijalari 21 ish kunida, {nat.day}-{OYLAR[nat.month - 1]} atrofida e'lon qilinadi)\n\n") if qoldi > 0 else ""
     return (bosh + f"💡 Kunlik maslahat — {sana.day}-{OYLAR[sana.month - 1]}\n\n"
-            f"{sarlavha}\n{matn}\n\n"
+            f"{(sarlavha + chr(10)) if sarlavha else ''}{matn}\n\n"
             "#edutest #milliysertifikat #tayyorgarlik")
 
 
