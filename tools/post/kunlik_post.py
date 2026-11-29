@@ -194,20 +194,72 @@ def izoh(sana, sarlavha, matn):
             "#edutest #milliysertifikat #tayyorgarlik")
 
 
-def telegramga_yubor(png, matn):
-    """TG_BOT_TOKEN va TG_POST_CHAT_ID (kanal/guruh ID yoki @nom) muhit o'zgaruvchilaridan olinadi."""
+def _qabul_qiluvchilar():
+    """Botdan ro'yxatdan o'tganlarning Telegram ID'lari (Supabase).
+    Kerak: SUPABASE_URL, SUPABASE_KEY, TG_USERS_TABLE, TG_USERS_COLUMN (Telegram ID ustuni)."""
+    import httpx
+    url = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    key = os.environ.get("SUPABASE_KEY")
+    jadval = os.environ.get("TG_USERS_TABLE")
+    ustun = os.environ.get("TG_USERS_COLUMN")
+    if not (url and key and jadval and ustun):
+        sys.exit("SUPABASE_URL, SUPABASE_KEY, TG_USERS_TABLE, TG_USERS_COLUMN o'rnatilmagan")
+    ids, qadam, boshi = set(), 1000, 0
+    while True:
+        r = httpx.get(f"{url}/rest/v1/{jadval}", params={"select": ustun},
+                      headers={"apikey": key, "Authorization": f"Bearer {key}",
+                               "Range": f"{boshi}-{boshi + qadam - 1}"}, timeout=60)
+        if r.status_code not in (200, 206):
+            sys.exit(f"Supabase xatosi: {r.status_code} {r.text[:200]}")
+        qator = r.json()
+        for x in qator:
+            v = x.get(ustun)
+            if v not in (None, ""):
+                ids.add(str(v))
+        if len(qator) < qadam:
+            return sorted(ids)
+        boshi += qadam
+
+
+def telegramga_yubor(png, matn, hammaga=False):
+    """Rasmni yuboradi. hammaga=False: TG_POST_CHAT_ID (kanal/guruh/test uchun).
+    hammaga=True: botdan ro'yxatdan o'tgan hamma foydalanuvchiga."""
+    import time
     import httpx
     token = os.environ.get("TG_BOT_TOKEN")
-    chat = os.environ.get("TG_POST_CHAT_ID")
-    if not token or not chat:
-        sys.exit("TG_BOT_TOKEN va TG_POST_CHAT_ID o'rnatilmagan")
-    with open(png, "rb") as f:
-        r = httpx.post(f"https://api.telegram.org/bot{token}/sendPhoto",
-                       data={"chat_id": chat, "caption": matn[:1024]},
-                       files={"photo": ("post.png", f, "image/png")}, timeout=60)
-    if r.status_code != 200:
-        sys.exit(f"Telegram xatosi: {r.status_code} {r.text[:200]}")
-    print("Telegramga yuborildi")
+    if not token:
+        sys.exit("TG_BOT_TOKEN o'rnatilmagan")
+    if hammaga:
+        qabul = _qabul_qiluvchilar()
+    else:
+        chat = os.environ.get("TG_POST_CHAT_ID")
+        if not chat:
+            sys.exit("TG_POST_CHAT_ID o'rnatilmagan")
+        qabul = [chat]
+    api = f"https://api.telegram.org/bot{token}/sendPhoto"
+    foto, ok, xato = None, 0, 0  # birinchi yuborishdan keyin file_id qayta ishlatiladi
+    for chat in qabul:
+        for urinish in range(3):
+            if foto:
+                r = httpx.post(api, data={"chat_id": chat, "photo": foto, "caption": matn[:1024]}, timeout=60)
+            else:
+                with open(png, "rb") as f:
+                    r = httpx.post(api, data={"chat_id": chat, "caption": matn[:1024]},
+                                   files={"photo": ("post.png", f, "image/png")}, timeout=60)
+            if r.status_code == 429:  # Telegram tezlik chegarasi
+                time.sleep(r.json().get("parameters", {}).get("retry_after", 5) + 1)
+                continue
+            break
+        if r.status_code == 200:
+            ok += 1
+            if not foto:
+                foto = r.json()["result"]["photo"][-1]["file_id"]
+        else:
+            xato += 1  # masalan 403: foydalanuvchi botni bloklagan
+            if not hammaga:
+                sys.exit(f"Telegram xatosi: {r.status_code} {r.text[:200]}")
+        time.sleep(0.06)  # sekundiga ~15 ta, chegaradan past
+    print(f"Telegram: yuborildi {ok}, bajarilmadi {xato}")
 
 
 def main():
@@ -215,6 +267,7 @@ def main():
     p.add_argument("--sana", help="YYYY-MM-DD (standart: bugun)")
     p.add_argument("--hammasi", type=int, metavar="N", help="N kunlik postlarni ketma-ket yasash")
     p.add_argument("--telegram", action="store_true", help="Yasalgan postni Telegramga yuborish")
+    p.add_argument("--hammaga", action="store_true", help="--telegram bilan: botdagi hamma foydalanuvchiga")
     p.add_argument("--chiqish", default=os.path.join(BU, "chiqish"))
     a = p.parse_args()
 
@@ -231,7 +284,7 @@ def main():
             if s > natija_sanasi():
                 print("Natija sanasi o'tgan — yuborilmadi")
             else:
-                telegramga_yubor(png, izoh(s, sar, mat))
+                telegramga_yubor(png, izoh(s, sar, mat), a.hammaga)
 
 
 if __name__ == "__main__":
