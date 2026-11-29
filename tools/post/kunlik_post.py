@@ -27,6 +27,21 @@ HAFTA = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Y
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust",
          "sentabr", "oktabr", "noyabr", "dekabr"]
 
+# Milliy sertifikat imtihoni 22-noyabrda o'tgan; natija 21 ish kunida e'lon qilinadi.
+IMTIHON = dt.date(2026, 11, 22)
+ISH_KUNLARI = 21
+BAYRAMLAR = {dt.date(2026, 12, 8)}  # Konstitutsiya kuni (dam olish kuni)
+
+
+def natija_sanasi():
+    s, n = IMTIHON, 0
+    while n < ISH_KUNLARI:
+        s += dt.timedelta(days=1)
+        if s.weekday() < 5 and s not in BAYRAMLAR:
+            n += 1
+    return s
+
+
 # (sarlavha, matn) — kun tartibi bilan aylanadi (kun raqami % uzunlik)
 MASLAHATLAR = [
     ("Kichik qadam", "Kuniga 20 ta test yechish — oyiga 600 ta. Muntazamlik katta natija beradi."),
@@ -139,20 +154,35 @@ def chiz(sana, yol):
         d.text((PAD, y), q, font=fm, fill=(224, 231, 255))
         y += 70
 
-    # past: chaqiriq
-    d.rounded_rectangle((PAD, H - 230, W - PAD, H - 110), radius=60, fill="white")
-    fb = shrift("qalin", 44)
-    t = "Bugungi testni yech  →"
-    d.text(((W - d.textlength(t, font=fb)) / 2, H - 198), t, font=fb, fill=(30, 58, 138))
+    # past: natijagacha qolgan kun
+    nat = natija_sanasi()
+    qoldi = (nat - sana).days
+    y0 = H - 430
+    d.rounded_rectangle((PAD, y0, W - PAD, H - 70), radius=48, fill="white")
+    fn = shrift("qalin", 190)
+    ik = shrift("oddiy", 36)
+    ink = (30, 58, 138)
+    if qoldi > 0:
+        d.text((PAD + 50, y0 + 38), "MILLIY SERTIFIKAT NATIJASIGACHA", font=shrift("qalin", 34), fill=(220, 38, 38))
+        d.text((PAD + 50, y0 + 70), str(qoldi), font=fn, fill=ink)
+        x = PAD + 50 + d.textlength(str(qoldi), font=fn) + 30
+        d.text((x, y0 + 150), "kun qoldi", font=shrift("qalin", 72), fill=ink)
+        d.text((PAD + 50, y0 + 262), f"Natijalar {nat.day}-{OYLAR[nat.month - 1]} atrofida e'lon qilinadi", font=ik, fill=(71, 85, 105))
+    else:
+        d.text((PAD + 50, y0 + 100), "Natijalar e'lon qilinish kuni keldi!", font=shrift("qalin", 58), fill=ink)
+        d.text((PAD + 50, y0 + 200), "Rasmiy manbalarni kuzatib boring", font=ik, fill=(71, 85, 105))
 
     img.convert("RGB").save(yol, "PNG")
     return sarlavha, matn
 
 
 def izoh(sana, sarlavha, matn):
-    return (f"💡 Kunlik maslahat — {sana.day}-{OYLAR[sana.month - 1]}\n\n"
+    nat = natija_sanasi()
+    qoldi = (nat - sana).days
+    bosh = (f"⏳ Milliy sertifikat natijasiga {qoldi} kun qoldi!\n"
+            f"(22-noyabr imtihoni natijalari 21 ish kunida, {nat.day}-{OYLAR[nat.month - 1]} atrofida e'lon qilinadi)\n\n") if qoldi > 0 else ""
+    return (bosh + f"💡 Kunlik maslahat — {sana.day}-{OYLAR[sana.month - 1]}\n\n"
             f"{sarlavha}\n{matn}\n\n"
-            "📝 Bugungi testni EduTest'da yeching va natijangizni ko'ring!\n\n"
             "#edutest #milliysertifikat #tayyorgarlik")
 
 
