@@ -1303,6 +1303,13 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
       <input class="inp" id="esarlavha" type="text" placeholder="E'lon sarlavhasi..." style="margin-bottom:10px"/>
       <div style="font-size:.8rem;color:rgba(255,255,255,.4);margin-bottom:4px">Matn</div>
       <textarea class="inp" id="ematn" placeholder="E'lon matni..." style="margin-bottom:14px;resize:vertical;min-height:120px;font-family:inherit"></textarea>
+      <div style="font-size:.8rem;color:rgba(255,255,255,.4);margin-bottom:4px">Rasm (ixtiyoriy)</div>
+      <input type="file" id="erasm" accept="image/jpeg,image/png,image/webp" onchange="uElonRasmTanla(this)" style="display:none"/>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('erasm').click()" style="width:auto;padding:8px 14px;margin:0">🖼 Rasm tanlash</button>
+        <button type="button" id="erasmOch" onclick="uElonRasmOchir()" style="display:none;background:rgba(255,59,48,.12);border:1px solid rgba(255,59,48,.25);border-radius:8px;padding:6px 10px;font-size:.78rem;color:#ff6b6b;cursor:pointer">✕ Olib tashlash</button>
+      </div>
+      <img id="erasmKo" alt="" style="display:none;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:14px"/>
       <button class="btn btn-green" onclick="uElonYoz()" id="egbtn">📢 Yuborish</button>
       <div class="xb" id="egxb"></div>
     </div>
@@ -5996,9 +6003,39 @@ async function uELoad(){
         '<div style="font-size:.7rem;color:rgba(255,255,255,.4)">'+e.vaqt+'</div>'+
         '<button onclick="uElonOchir('+e.id+')" style="background:rgba(255,59,48,.12);border:1px solid rgba(255,59,48,.25);border-radius:8px;padding:3px 8px;font-size:.72rem;color:#ff6b6b;cursor:pointer">🗑</button>'+
         '</div></div>'+
+        (e.rasm?'<img src="'+API+'/elon/rasm/'+e.id+'" alt="" loading="lazy" onerror="this.remove()" style="max-width:100%;border-radius:10px"/>':'')+
         '<div style="font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.5">'+e.matn+'</div></div>';
     }).join('');
   }catch(e){li.innerHTML='<div style="text-align:center;padding:20px;color:rgba(255,255,255,.4)">Xato</div>';}
+}
+var _elonRasm=null; // siqilgan JPEG (data URL)
+function uElonRasmOchir(){
+  _elonRasm=null;
+  document.getElementById('erasm').value='';
+  document.getElementById('erasmKo').style.display='none';
+  document.getElementById('erasmOch').style.display='none';
+}
+function uElonRasmTanla(inp){
+  var f=inp.files&&inp.files[0];
+  if(!f)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){xb('egxb','err','Faqat JPG, PNG yoki WebP rasm');inp.value='';return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      // Telegram uchun yetarli: eng uzun tomon 1280px, JPEG — yuklash tez va 4 MB chegarasidan past
+      var k=Math.min(1,1280/Math.max(im.width,im.height));
+      var c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      var cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);
+      _elonRasm=c.toDataURL('image/jpeg',0.85);
+      var ko=document.getElementById('erasmKo');ko.src=_elonRasm;ko.style.display='block';
+      document.getElementById('erasmOch').style.display='inline-block';
+    };
+    im.onerror=function(){xb('egxb','err','Rasm o\'qilmadi');};
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);
 }
 async function uElonYoz(){
   var sarlavha=document.getElementById('esarlavha').value.trim();
@@ -6008,12 +6045,13 @@ async function uElonYoz(){
   btn.disabled=true;btn.textContent='Yuborilmoqda...';
   try{
     var r=await apiFetch(API+'/elon/qosh',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({sarlavha:sarlavha,matn:matn,ustoz_id:CU.id||0})},45000);
+      body:JSON.stringify({sarlavha:sarlavha,matn:matn,ustoz_id:CU.id||0,rasm:_elonRasm||undefined})},90000);
     var d=await r.json();
     if(d.success){
       xb('egxb','ok','E\'lon yuborildi!');
       document.getElementById('esarlavha').value='';
       document.getElementById('ematn').value='';
+      uElonRasmOchir();
     }else xb('egxb','err',d.detail||'Xato');
   }catch(e){xb('egxb','err',e&&e.name==='AbortError'?"Server uyg'onmoqda, biroz kutib ro'yxatni tekshiring (e'lon saqlangan bo'lishi mumkin)":'Xato');}
   btn.disabled=false;btn.textContent='📢 Yuborish';
@@ -6455,6 +6493,7 @@ function elonLoad(){
         return '<div class="e-elon">'+
           '<div class="e-elon-top"><span class="e-eyebrow">'+(e.vaqt||'')+'</span></div>'+
           (e.sarlavha?'<b>'+e.sarlavha+'</b>':'')+
+          (e.rasm?'<img src="'+API+'/elon/rasm/'+e.id+'" alt="" loading="lazy" onerror="this.remove()" style="width:100%;border-radius:14px"/>':'')+
           '<p>'+(e.matn||'')+'</p></div>';
       }).join('');
       if(el[0]&&el[0].id){
