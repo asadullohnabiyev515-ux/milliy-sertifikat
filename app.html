@@ -1310,6 +1310,7 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
         <button type="button" id="erasmOch" onclick="uElonRasmOchir()" style="display:none;background:rgba(255,59,48,.12);border:1px solid rgba(255,59,48,.25);border-radius:8px;padding:6px 10px;font-size:.78rem;color:#ff6b6b;cursor:pointer">✕ Olib tashlash</button>
       </div>
       <img id="erasmKo" alt="" style="display:none;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:14px"/>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:.85rem;color:rgba(255,255,255,.75);text-transform:none;cursor:pointer"><input type="checkbox" id="esinov" checked style="width:auto;margin:0"/> 🧪 Sinov: faqat o'zimga yuborish</label>
       <button class="btn btn-green" onclick="uElonYoz()" id="egbtn">📢 Yuborish</button>
       <div class="xb" id="egxb"></div>
     </div>
@@ -6045,13 +6046,16 @@ async function uElonYoz(){
   btn.disabled=true;btn.textContent='Yuborilmoqda...';
   try{
     var r=await apiFetch(API+'/elon/qosh',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({sarlavha:sarlavha,matn:matn,ustoz_id:CU.id||0,rasm:_elonRasm||undefined})},90000);
+      body:JSON.stringify({sarlavha:sarlavha,matn:matn,ustoz_id:CU.id||0,rasm:_elonRasm||undefined,sinov:document.getElementById('esinov').checked||undefined})},90000);
     var d=await r.json();
-    if(d.success){
+    if(d.success&&d.sinov){
+      xb('egxb','ok','Sinov faqat sizga yuborildi. Yoqsa, "Sinov" belgisini olib, hammaga yuboring.');
+    }else if(d.success){
       xb('egxb','ok','E\'lon yuborildi!');
       document.getElementById('esarlavha').value='';
       document.getElementById('ematn').value='';
       uElonRasmOchir();
+      document.getElementById('esinov').checked=true;
     }else xb('egxb','err',d.detail||'Xato');
   }catch(e){xb('egxb','err',e&&e.name==='AbortError'?"Server uyg'onmoqda, biroz kutib ro'yxatni tekshiring (e'lon saqlangan bo'lishi mumkin)":'Xato');}
   btn.disabled=false;btn.textContent='📢 Yuborish';
