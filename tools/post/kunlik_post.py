@@ -21,6 +21,7 @@ BU = os.path.dirname(os.path.abspath(__file__))
 FONT_PAPKALAR = [
     "/usr/share/fonts/opentype/inter",
     "/usr/share/fonts/truetype/dejavu",
+    "/System/Library/Fonts/Supplemental",  # macOS (mahalliy sinov uchun)
     os.path.join(BU, "shrift"),
 ]
 HAFTA = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]
@@ -46,6 +47,45 @@ def natija_sanasi():
 MATNLAR = {
     dt.date(2026, 11, 29): "Imtihon tugadi, eng qiyin qismi ortda qoldi. Endi kutish boshlandi, u ham o'zicha imtihon.",
 }
+
+# Natijagacha qolgan kun soni -> (aforizm, muallif). Manba: Aforizmlar.pdf (Kimyo kitobi).
+MOTIVLAR = {
+    22: ("Ilm bu – yo'lchi yulduz. Uning ortidan ergashganlar hech qachon adashmaydi.", "Abu Nasr Farobiy"),
+    21: ("Sening eplay olmasligingni aytayotganlar o'z imkoniyat chegaralaridan kelib chiqyaptilar, senikidan emas!", "Ayman Yog'iy"),
+    20: ("Haqiqiy boylik ilmdir, chunki uni hech kim o'g'irlolmaydi.", "Aristotel"),
+    19: ("Har safar yiqilish hayotda uchrab turadigan holat, muhimi turib ketishda.", "Nelson Mandela"),
+    18: ("Dunyoda ilmdir ganji bebaho, Kimki bilim egasi o'sha podsho.", "Alisher Navoiy"),
+    17: ("Kim o'qimasa, hayot unga o'qituvchilik qiladi. Lekin u darslar juda og'ir bo'ladi.", "Mark Tven"),
+    16: ("Kurashmasang yutqazasan, balki yo'qotasan, balki yutasan. Ammo taslim bo'lsang, allaqachon yo'qotgan bo'lasan!", "«Chuqur»dan"),
+    15: ("Bugun o'rganmagan odam, ertaga pushaymon bo'ladi.", "Viktor Gyugo"),
+    14: ("Biror narsani bilmayman deyish, uni o'rganishning boshlanishidir.", "Suqrot"),
+    13: ("Ilm o'rganish, dunyoni o'zgartirish uchun o'zingizni o'zgartirishdir.", "Mahatma Gandi"),
+    12: ("Fan chegaralar bilan emas, faqat bizning tasavvurimiz bilan cheklanadi.", "Isaak Nyuton"),
+    11: ("Yengilsang emas, voz kechsang yutqazasan!", "«Chuqur»dan"),
+    10: ("Ko'p yaxshi so'zlar aytishingiz mumkin, lekin qilgan ishingiz kimligingizni ko'rsatadi.", "Hasan Basriy"),
+    9: ("Umid dunyodan ustun!", "«Chuqur»dan"),
+    8: ("Ishlagan temir zanglamaydi!", "Zang bosgan abituriyent"),
+    7: ("Yaxshi savol berish ham ilmning yarmini egallashdir.", "Tomas Fuller"),
+    6: ("Dunyo asli bir kundir, o'sha bir kun bugundir!", "Bitta katta odam"),
+    5: ("Biz hali yengilmadik!", "Ikki olgan, lekin ruhi tushmagan abituriyent"),
+    4: ("Eng yaxshisi hali oldinda...", "«Hayot ko'prigi»dan"),
+    3: ("Suv kabi bo'l!", "Bryus Li"),
+    2: ("Arslon ketsa, qoplon keladi...", "Aslan Akbey"),
+    1: ("Umidlar yashatadi!", "«Chuqur»dan"),
+    0: ("Har bir inson o'z kelajagining arxitektoridir.", "Salynust"),
+}
+
+# Har kun boshqa fon: (yuqori rang, pastki rang) — hammasi oq matn o'qiladigan to'q ranglar
+PALITRALAR = [
+    ((30, 58, 138), (29, 78, 216)),    # ko'k
+    ((6, 78, 59), (16, 140, 100)),     # zumrad
+    ((88, 28, 135), (147, 51, 234)),   # binafsha
+    ((154, 52, 18), (234, 88, 12)),    # to'q sariq
+    ((15, 23, 42), (51, 65, 85)),      # grafit
+    ((131, 24, 67), (219, 39, 119)),   # pushti
+    ((19, 78, 94), (14, 165, 190)),    # moviy
+    ((127, 29, 29), (220, 38, 38)),    # qizil
+]
 
 # (sarlavha, matn) — kun tartibi bilan aylanadi (kun raqami % uzunlik)
 MASLAHATLAR = [
@@ -85,8 +125,8 @@ MASLAHATLAR = [
 
 def shrift(nom, olcham):
     nomlar = {
-        "qalin": ["Inter-ExtraBold.otf", "Inter-Bold.otf", "DejaVuSans-Bold.ttf"],
-        "oddiy": ["Inter-Medium.otf", "Inter-Regular.otf", "DejaVuSans.ttf"],
+        "qalin": ["Inter-ExtraBold.otf", "Inter-Bold.otf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf"],
+        "oddiy": ["Inter-Medium.otf", "Inter-Regular.otf", "DejaVuSans.ttf", "Arial.ttf"],
     }[nom]
     for papka in FONT_PAPKALAR:
         for n in nomlar:
@@ -110,10 +150,10 @@ def qatorlarga(draw, matn, font, maks):
     return qatorlar
 
 
-def gradient():
+def gradient(palitra=PALITRALAR[0]):
     img = Image.new("RGB", (W, H))
     px = img.load()
-    a, b = (30, 58, 138), (29, 78, 216)  # EduTest ko'k ranglari
+    a, b = palitra
     for y in range(H):
         t = y / (H - 1)
         c = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
@@ -124,11 +164,15 @@ def gradient():
 
 def chiz(sana, yol):
     kun = sana.toordinal()
+    qoldi_ = (natija_sanasi() - sana).days
     if sana in MATNLAR:
         sarlavha, matn = "", MATNLAR[sana]
+    elif qoldi_ in MOTIVLAR:
+        sarlavha, matn = "", "“%s”\n— %s" % MOTIVLAR[qoldi_]
     else:
         sarlavha, matn = MASLAHATLAR[kun % len(MASLAHATLAR)]
-    img = gradient().convert("RGBA")
+    palitra = PALITRALAR[qoldi_ % len(PALITRALAR)]
+    img = gradient(palitra).convert("RGBA")
 
     deko = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(deko)
@@ -158,9 +202,26 @@ def chiz(sana, yol):
         fm, rang, qadam = shrift("oddiy", 48), (224, 231, 255), 70
     else:  # faqat matn: katta va ko'zga tashlanadigan
         fm, rang, qadam = shrift("qalin", 68), "white", 92
-    for q in qatorlarga(d, matn, fm, W - 2 * PAD):
-        d.text((PAD, y), q, font=fm, fill=rang)
-        y += qadam
+    asosiy, _, muallif = matn.partition("\n")
+    if muallif:  # uzun aforizm bloka tegmasin: shrift sig'guncha kichrayadi
+        for olcham in range(68, 40, -4):
+            fm, qadam = shrift("qalin", olcham), int(olcham * 1.35)
+            fa = shrift("oddiy", max(34, olcham - 22))
+            qa = qatorlarga(d, asosiy, fm, W - 2 * PAD)
+            qm = qatorlarga(d, muallif, fa, W - 2 * PAD)
+            if y + len(qa) * qadam + 20 + len(qm) * int(fa.size * 1.4) <= H - 430 - 40:
+                break
+        for q in qa:
+            d.text((PAD, y), q, font=fm, fill=rang)
+            y += qadam
+        y += 20
+        for q in qm:
+            d.text((PAD, y), q, font=fa, fill=(250, 204, 21))
+            y += int(fa.size * 1.4)
+    else:
+        for q in qatorlarga(d, asosiy, fm, W - 2 * PAD):
+            d.text((PAD, y), q, font=fm, fill=rang)
+            y += qadam
 
     # past: natijagacha qolgan kun
     nat = natija_sanasi()
@@ -169,7 +230,7 @@ def chiz(sana, yol):
     d.rounded_rectangle((PAD, y0, W - PAD, H - 70), radius=48, fill="white")
     fn = shrift("qalin", 190)
     ik = shrift("oddiy", 36)
-    ink = (30, 58, 138)
+    ink = palitra[0]
     if qoldi > 0:
         d.text((PAD + 50, y0 + 38), "MILLIY SERTIFIKAT NATIJASIGACHA", font=shrift("qalin", 34), fill=(220, 38, 38))
         d.text((PAD + 50, y0 + 70), str(qoldi), font=fn, fill=ink)
