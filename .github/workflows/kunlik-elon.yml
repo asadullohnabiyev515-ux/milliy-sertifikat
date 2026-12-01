@@ -2,6 +2,9 @@ name: Kunlik e'lon (mini app)
 on:
   schedule:
     - cron: "0 5 * * *"   # 05:00 UTC = 10:00 Toshkent
+    - cron: "30 5 * * *"  # zaxira: GitHub cron'ni kechiktirsa/o'tkazib yuborsa (takror joylamaydi)
+    - cron: "0 6 * * *"   # zaxira
+    - cron: "0 7 * * *"   # zaxira
   workflow_dispatch:
 jobs:
   elon:
