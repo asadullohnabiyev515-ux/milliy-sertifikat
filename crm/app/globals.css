@@ -1,0 +1,28 @@
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mut:#6b7488;--pri:#2f6df6;--ok:#16a34a;--bad:#dc2626;--line:#e3e7ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--pri);text-decoration:none}
+.shell{display:flex;min-height:100vh}
+.side{width:230px;background:#16203a;color:#cbd3e6;padding:20px 14px;flex-shrink:0}
+.side h2{color:#fff;font-size:18px;margin:0 8px 18px}
+.side a{display:block;color:#cbd3e6;padding:9px 12px;border-radius:8px;margin-bottom:2px}
+.side a:hover{background:#243153;color:#fff}
+.side .who{margin:20px 8px 8px;font-size:13px;color:#8e9ac0}
+main{flex:1;padding:26px;max-width:1100px}
+h1{font-size:22px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat b{display:block;font-size:24px}.stat span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+form.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;min-width:150px}
+button{padding:9px 16px;border:0;border-radius:8px;background:var(--pri);color:#fff;font:inherit;cursor:pointer}
+button.ghost{background:#eef1f8;color:var(--ink)}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}
+.neg{color:var(--bad);font-weight:600}.pos{color:var(--ok);font-weight:600}
+.badge{padding:2px 8px;border-radius:99px;font-size:12px;background:#eef1f8}
+.login{max-width:340px;margin:12vh auto}
+.err{color:var(--bad);margin-bottom:10px}
+@media(max-width:760px){.shell{flex-direction:column}.side{width:auto}}
