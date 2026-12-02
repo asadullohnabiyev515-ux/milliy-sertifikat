@@ -1,7 +1,7 @@
 import { Pool, PoolClient } from 'pg';
 
 const g = globalThis as unknown as { pool?: Pool };
-export const pool = g.pool ?? new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+export const pool = g.pool ?? new Pool({ connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 });
 if (process.env.NODE_ENV !== 'production') g.pool = pool;
 
 export async function q<T = any>(text: string, params: any[] = [], c?: PoolClient): Promise<T[]> {
