@@ -1,82 +1,89 @@
 'use server';
-import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { pool, q, one } from '@/lib/db';
-import { createSession, destroySession, requireManager, requireUser } from '@/lib/auth';
+import { headers } from 'next/headers';
+import { HttpError } from '@/lib/errors';
+import { authorize, setWebSession, clearWebSession } from '@/lib/auth';
+import * as users from '@/services/users';
+import * as groups from '@/services/groups';
+import * as students from '@/services/students';
+import * as payments from '@/services/payments';
+import * as att from '@/services/attendance';
+import { int } from '@/lib/validate';
 
-const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
-const n = (f: FormData, k: string) => Number(f.get(k) || 0);
+const back = (f: FormData) => {
+  const t = String(f.get('_to') ?? '/');
+  return t.startsWith('/') && !t.startsWith('//') ? t : '/';
+};
+const withQ = (to: string, k: string, v: string) => to + (to.includes('?') ? '&' : '?') + k + '=' + encodeURIComponent(v);
+
+// Xatoni sahifada ko'rsatadi, muvaffaqiyatda qaytadi
+async function run(f: FormData, fn: () => Promise<unknown>, okMsg?: string) {
+  const to = back(f);
+  try { await fn(); } catch (e) {
+    if (e instanceof HttpError) redirect(withQ(to, 'e', e.message));
+    throw e;
+  }
+  revalidatePath('/', 'layout');
+  redirect(okMsg ? withQ(to, 'ok', okMsg) : to);
+}
+const obj = (f: FormData) => Object.fromEntries(f.entries());
+const id = (f: FormData, k: string) => int(f.get(k), k)!;
 
 export async function login(_: any, f: FormData) {
-  const u = await one('SELECT * FROM users WHERE phone=$1 AND active', [s(f, 'phone')]);
-  if (!u || !(await bcrypt.compare(s(f, 'password'), u.password_hash)))
-    return { error: "Telefon yoki parol noto'g'ri" };
-  await createSession({ id: u.id, name: u.full_name, role: u.role });
-  redirect(u.role === 'manager' ? '/' : '/attendance');
+  try {
+    const ip = headers().get('x-forwarded-for')?.split(',')[0].trim() || 'local';
+    const s = await users.authenticate(String(f.get('phone')), String(f.get('password')), ip);
+    if (s.role !== 'manager' && s.role !== 'teacher') return { error: 'Bu akkaunt saytga kira olmaydi' };
+    await setWebSession(s);
+    redirect(s.role === 'manager' ? '/' : '/attendance');
+  } catch (e) {
+    if (e instanceof HttpError) return { error: e.message };
+    throw e;
+  }
 }
-export async function logout() { destroySession(); redirect('/login'); }
+export async function logout() { clearWebSession(); redirect('/login'); }
 
 export async function addTeacher(f: FormData) {
-  await requireManager();
-  await q(`INSERT INTO users(full_name,phone,password_hash,role) VALUES($1,$2,$3,'teacher')
-           ON CONFLICT (phone) DO NOTHING`,
-    [s(f, 'full_name'), s(f, 'phone'), await bcrypt.hash(s(f, 'password') || '123456', 10)]);
-  revalidatePath('/teachers');
+  await authorize('manager'); await run(f, () => users.createTeacher(obj(f)), "Ustoz qo'shildi");
+}
+export async function toggleTeacher(f: FormData) {
+  await authorize('manager'); await run(f, () => users.setTeacherActive(id(f, 'id'), f.get('active') === '1'));
+}
+export async function resetTeacherPassword(f: FormData) {
+  await authorize('manager'); await run(f, () => users.resetTeacherPassword(id(f, 'id'), f.get('password')), 'Parol yangilandi');
 }
 export async function addGroup(f: FormData) {
-  await requireManager();
-  await q('INSERT INTO groups(name,teacher_id,price_per_lesson,schedule) VALUES($1,$2,$3,$4)',
-    [s(f, 'name'), n(f, 'teacher_id') || null, n(f, 'price'), s(f, 'schedule')]);
-  revalidatePath('/groups');
+  await authorize('manager'); await run(f, () => groups.createGroup(obj(f)), "Guruh qo'shildi");
 }
-export async function setGroupTeacher(f: FormData) {
-  await requireManager();
-  await q('UPDATE groups SET teacher_id=$1 WHERE id=$2', [n(f, 'teacher_id') || null, n(f, 'group_id')]);
-  revalidatePath('/groups');
+export async function editGroup(f: FormData) {
+  await authorize('manager'); await run(f, () => groups.updateGroup(id(f, 'id'), obj(f)), 'Saqlandi');
+}
+export async function archiveGroup(f: FormData) {
+  await authorize('manager'); await run(f, () => groups.archiveGroup(id(f, 'id')), 'Guruh arxivlandi');
 }
 export async function addStudent(f: FormData) {
-  await requireManager();
-  await q('INSERT INTO students(full_name,phone,parent_phone,group_id) VALUES($1,$2,$3,$4)',
-    [s(f, 'full_name'), s(f, 'phone'), s(f, 'parent_phone'), n(f, 'group_id') || null]);
-  revalidatePath('/students');
+  await authorize('manager'); await run(f, () => students.createStudent(obj(f)), "O'quvchi qo'shildi");
 }
-export async function setStudentGroup(f: FormData) {
-  await requireManager();
-  await q('UPDATE students SET group_id=$1 WHERE id=$2', [n(f, 'group_id') || null, n(f, 'student_id')]);
-  revalidatePath('/students'); revalidatePath('/groups');
+export async function editStudent(f: FormData) {
+  await authorize('manager'); await run(f, () => students.updateStudent(id(f, 'id'), obj(f)), 'Saqlandi');
+}
+export async function setStudentStatus(f: FormData) {
+  await authorize('manager');
+  await run(f, () => students.setStudentStatus(id(f, 'id'), f.get('status') === 'archived' ? 'archived' : 'active'));
 }
 export async function addPayment(f: FormData) {
-  const u = await requireManager();
-  const amount = n(f, 'amount');
-  if (amount <= 0) return;
-  await q('INSERT INTO payments(student_id,amount,method,note,created_by) VALUES($1,$2,$3,$4,$5)',
-    [n(f, 'student_id'), amount, s(f, 'method') || 'naqd', s(f, 'note'), u.id]);
-  revalidatePath('/payments'); revalidatePath('/students'); revalidatePath('/');
+  const s = await authorize('manager'); await run(f, () => payments.createPayment(s, obj(f)), "To'lov qabul qilindi");
 }
-
-// Davomatni saqlash: kelgan o'quvchidan dars narxi yechiladi (charge ustuni).
+export async function voidPayment(f: FormData) {
+  const s = await authorize('manager'); await run(f, () => payments.voidPayment(s, id(f, 'id')), "To'lov bekor qilindi");
+}
 export async function saveAttendance(f: FormData) {
-  const u = await requireUser();
-  const groupId = n(f, 'group_id');
-  const date = s(f, 'date');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > new Date().toISOString().slice(0, 10)) return;
-  const g = await one('SELECT * FROM groups WHERE id=$1', [groupId]);
-  if (!g || (u.role === 'teacher' && g.teacher_id !== u.id)) return;
-  const students = await q('SELECT id FROM students WHERE group_id=$1 AND active', [groupId]);
-  const c = await pool.connect();
-  try {
-    await c.query('BEGIN');
-    for (const st of students) {
-      const present = f.get('s_' + st.id) === 'present';
-      await c.query(
-        `INSERT INTO attendance(student_id,group_id,lesson_date,status,charge,marked_by)
-         VALUES($1,$2,$3,$4,$5,$6)
-         ON CONFLICT (student_id,group_id,lesson_date)
-         DO UPDATE SET status=EXCLUDED.status, charge=EXCLUDED.charge, marked_by=EXCLUDED.marked_by`,
-        [st.id, groupId, date, present ? 'present' : 'absent', present ? g.price_per_lesson : 0, u.id]);
-    }
-    await c.query('COMMIT');
-  } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
-  revalidatePath('/attendance'); revalidatePath('/students'); revalidatePath('/');
+  const s = await authorize('manager', 'teacher');
+  const marks: Record<string, string> = {};
+  for (const [k, v] of f.entries()) if (k.startsWith('s_')) marks[k.slice(2)] = String(v);
+  await run(f, async () => {
+    const r = await att.saveAttendance(s, f.get('group_id'), f.get('date'), marks);
+    return r;
+  }, 'Davomat saqlandi');
 }

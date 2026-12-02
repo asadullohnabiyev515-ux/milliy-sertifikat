@@ -18,9 +18,9 @@ services:
       db: { condition: service_healthy }
     environment:
       DATABASE_URL: postgres://crm:${DB_PASSWORD:-crm}@db:5432/crm
-      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET kerak}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET kerak (kamida 32 belgi)}
       ADMIN_PHONE: ${ADMIN_PHONE:-998900000000}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD kerak}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports: ["3000:3000"]
 volumes:
   pgdata:

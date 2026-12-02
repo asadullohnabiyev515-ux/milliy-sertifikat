@@ -1,40 +1,47 @@
+import Link from 'next/link';
 import { q } from '@/lib/db';
 import { requireManager } from '@/lib/auth';
-import { addStudent, setStudentGroup, addPayment } from '../../actions';
-import { money } from '@/lib/format';
+import { listStudents } from '@/services/students';
+import { addStudent } from '../../actions';
+import { money, fmtPhone } from '@/lib/format';
+import Flash from '@/components/Flash';
 export const dynamic = 'force-dynamic';
 
-export default async function Students() {
-  await requireManager();
+export default async function Students({ searchParams: sp }: any) {
+  const me = await requireManager();
   const groups = await q('SELECT id, name FROM groups WHERE active ORDER BY name');
-  const rows = await q(`SELECT s.*, g.name gname,
-      COALESCE((SELECT sum(amount) FROM payments WHERE student_id=s.id),0) -
-      COALESCE((SELECT sum(charge) FROM attendance WHERE student_id=s.id),0) AS balance
-    FROM students s LEFT JOIN groups g ON g.id=s.group_id ORDER BY s.id DESC`);
-  const opts = (sel?: number) => <>
-    <option value="">— guruhsiz —</option>
-    {groups.map((g: any) => <option key={g.id} value={g.id} selected={g.id === sel}>{g.name}</option>)}
-  </>;
+  const gid = Number(sp.group) || null;
+  const rows = await listStudents(me, { search: sp.search, groupId: gid, status: sp.status });
+  const archived = sp.status === 'archived';
   return (<>
-    <h1>O‘quvchilar</h1>
-    <form action={addStudent} className="card row">
-      <label>Ism familiya<input name="full_name" required /></label>
-      <label>Telefon<input name="phone" /></label>
-      <label>Ota-ona telefoni<input name="parent_phone" /></label>
-      <label>Guruh<select name="group_id">{opts()}</select></label>
-      <button>O‘quvchi qo‘shish</button>
+    <h1>O‘quvchilar</h1><Flash sp={sp} />
+    <details className="add" open={!!sp.e}>
+      <summary><span className="btn">＋ O‘quvchi qo‘shish</span></summary>
+      <form action={addStudent} className="card row">
+        <input type="hidden" name="_to" value="/students" />
+        <label>Ism familiya<input name="full_name" required /></label>
+        <label>Telefon<input name="phone" inputMode="tel" placeholder="90 123 45 67" /></label>
+        <label>Ota-ona telefoni<input name="parent_phone" inputMode="tel" /></label>
+        <label>Guruh<select name="group_id"><option value="">— guruhsiz —</option>
+          {groups.map((g: any) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+        <div className="form-actions"><button>Saqlash</button></div>
+      </form>
+    </details>
+    <form className="filters" method="get">
+      <input name="search" placeholder="Ism yoki telefon bo‘yicha qidirish" defaultValue={sp.search ?? ''} />
+      <select name="group" defaultValue={gid ?? ''}><option value="">Barcha guruhlar</option>
+        {groups.map((g: any) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+      <select name="status" defaultValue={archived ? 'archived' : 'active'}>
+        <option value="active">Faol</option><option value="archived">Arxiv</option></select>
+      <button>Qidirish</button>
     </form>
-    <div className="card"><table><thead><tr><th>O‘quvchi</th><th>Telefon</th><th>Guruh (ustozga biriktirish)</th><th>Balans</th><th>To‘lov</th></tr></thead><tbody>
-      {rows.map((s: any) => <tr key={s.id}><td>{s.full_name}</td><td>{s.phone}</td>
-        <td><form action={setStudentGroup} className="row">
-          <input type="hidden" name="student_id" value={s.id} />
-          <select name="group_id">{opts(s.group_id)}</select><button className="ghost">OK</button></form></td>
-        <td className={Number(s.balance) < 0 ? 'neg' : 'pos'}>{money(s.balance)}</td>
-        <td><form action={addPayment} className="row">
-          <input type="hidden" name="student_id" value={s.id} />
-          <input name="amount" type="number" min="1" placeholder="summa" required style={{ minWidth: 90, width: 100 }} />
-          <select name="method" style={{ minWidth: 80 }}><option>naqd</option><option>karta</option><option>click</option><option>payme</option></select>
-          <button className="ok">+</button></form></td></tr>)}
-    </tbody></table></div>
+    <div className="card"><table className="rt"><thead><tr><th>O‘quvchi</th><th>Telefon</th><th>Guruh</th><th className="right">Balans</th></tr></thead><tbody>
+      {rows.map((s: any) => <tr key={s.id}>
+        <td className="title" data-l="O‘quvchi"><Link href={`/students/${s.id}`}>{s.full_name}</Link></td>
+        <td data-l="Telefon">{fmtPhone(s.phone) || '—'}</td>
+        <td data-l="Guruh">{s.group_name ?? <span className="muted">guruhsiz</span>}</td>
+        <td data-l="Balans" className={'right ' + (Number(s.balance) < 0 ? 'neg' : 'pos')}>{money(s.balance)}</td></tr>)}
+    </tbody></table>
+    {rows.length === 0 && <p className="muted">Hech narsa topilmadi.</p>}</div>
   </>);
 }

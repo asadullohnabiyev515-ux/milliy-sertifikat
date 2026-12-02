@@ -1,28 +1,85 @@
-:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mut:#6b7488;--pri:#2f6df6;--ok:#16a34a;--bad:#dc2626;--line:#e3e7ef}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-a{color:var(--pri);text-decoration:none}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#192033;--mut:#6a7389;--pri:#2f6df6;--pri-d:#1f55cf;--ok:#12a150;--bad:#d92d3a;--warn:#f59e0b;--line:#e4e8f0;--side:#141d36;--r:12px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--pri);text-decoration:none}h1{font-size:22px;margin:0 0 16px}h3{margin:0 0 12px;font-size:16px}
+.muted{color:var(--mut)}.small{font-size:13px}.right{text-align:right}
+
+/* --- Sahifa tuzilmasi: kompyuterda yon panel, telefonda tepa panel + menyu --- */
 .shell{display:flex;min-height:100vh}
-.side{width:230px;background:#16203a;color:#cbd3e6;padding:20px 14px;flex-shrink:0}
-.side h2{color:#fff;font-size:18px;margin:0 8px 18px}
-.side a{display:block;color:#cbd3e6;padding:9px 12px;border-radius:8px;margin-bottom:2px}
-.side a:hover{background:#243153;color:#fff}
-.side .who{margin:20px 8px 8px;font-size:13px;color:#8e9ac0}
-main{flex:1;padding:26px;max-width:1100px}
-h1{font-size:22px;margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.stat b{display:block;font-size:24px}.stat span{color:var(--mut);font-size:13px}
+.side{width:236px;background:var(--side);color:#c5cde4;padding:18px 12px;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{color:#fff;font-weight:700;font-size:18px;margin:2px 10px 18px}
+.side nav a{display:flex;gap:10px;align-items:center;color:#c5cde4;padding:10px 12px;border-radius:9px;margin-bottom:2px}
+.side nav a:hover{background:#222e52;color:#fff}.side nav a.on{background:var(--pri);color:#fff}
+.side .foot{margin-top:auto;padding:10px}.side .foot .who{font-size:13px;color:#8e9ac0;margin-bottom:8px}
+.content{flex:1;min-width:0}
+.top{display:none}
+main{padding:26px;max-width:1120px;margin:0 auto}
+.scrim{display:none}
+
+/* --- Kartalar, tugmalar, formalar --- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.stat{margin:0}.stat b{display:block;font-size:24px;line-height:1.2}.stat span{color:var(--mut);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row.between{justify-content:space-between;align-items:center}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px;flex:1 1 170px}
+input,select,textarea{padding:10px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink);width:100%;min-height:42px}
+input:focus,select:focus{outline:2px solid #bcd0ff;border-color:var(--pri)}
+.btn,button{padding:10px 16px;min-height:42px;border:0;border-radius:9px;background:var(--pri);color:#fff;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:hover{background:var(--pri-d)}button.ghost,.btn.ghost{background:#eaeef7;color:var(--ink)}button.ghost:hover{background:#dde3f1}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.sm{min-height:34px;padding:6px 11px;font-size:13px}
+.form-actions{flex:0 0 auto}
+details.add{margin-bottom:16px}details.add>summary{list-style:none;cursor:pointer;display:inline-flex}
+details.add>summary::-webkit-details-marker{display:none}
+details.add[open]>summary{margin-bottom:12px}
+details.inline>summary{cursor:pointer;color:var(--pri);font-size:13px}
+.flash{padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
+.flash.err{background:#fde8ea;color:#9b1c28;border:1px solid #f7c3c8}.flash.okk{background:#e2f6ea;color:#0b6b35;border:1px solid #b9e8cc}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#eaeef7;color:var(--ink)}
+.badge.g{background:#e2f6ea;color:#0b6b35}.badge.r{background:#fde8ea;color:#9b1c28}
+.neg{color:var(--bad);font-weight:700}.pos{color:var(--ok);font-weight:700}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters>*{flex:1 1 160px}.filters button{flex:0 0 auto}
+
+/* --- Jadvallar: kompyuterda jadval, telefonda kartalar --- */
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px}
-th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
-form.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
-input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;min-width:150px}
-button{padding:9px 16px;border:0;border-radius:8px;background:var(--pri);color:#fff;font:inherit;cursor:pointer}
-button.ghost{background:#eef1f8;color:var(--ink)}
-button.ok{background:var(--ok)}button.bad{background:var(--bad)}
-.neg{color:var(--bad);font-weight:600}.pos{color:var(--ok);font-weight:600}
-.badge{padding:2px 8px;border-radius:99px;font-size:12px;background:#eef1f8}
-.login{max-width:340px;margin:12vh auto}
-.err{color:var(--bad);margin-bottom:10px}
-@media(max-width:760px){.shell{flex-direction:column}.side{width:auto}}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+tr:last-child td{border-bottom:0}
+td form{margin:0}.cell-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- Davomat --- */
+.att-list{display:flex;flex-direction:column;gap:8px}
+.att-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.att-row .nm{flex:1;min-width:0}.att-row .nm b{display:block;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-shrink:0}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:0;min-height:0}
+.seg label{flex:none;padding:10px 16px;margin:0;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;background:#fff;min-height:44px;justify-content:center}
+.seg label+input+label,.seg input+label+input+label{border-left:1px solid var(--line)}
+.seg input:checked+label.p{background:var(--ok);color:#fff}.seg input:checked+label.a{background:var(--bad);color:#fff}
+.att-bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:16px -16px -16px;padding:12px 16px;border-radius:0 0 var(--r) var(--r);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.att-bar .sum{flex:1;font-size:14px}
+
+.login{max-width:380px;margin:10vh auto;padding:0 16px}
+.login .brand{color:var(--ink);text-align:center;font-size:24px;margin-bottom:18px}
+
+/* --- Telefon --- */
+@media(max-width:860px){
+  .shell{flex-direction:column}
+  .side{position:fixed;left:0;top:0;bottom:0;z-index:30;transform:translateX(-100%);transition:transform .2s}
+  body.menu .side{transform:none;box-shadow:0 0 30px #0006}
+  body.menu .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:20}
+  .top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;background:var(--side);color:#fff;padding:10px 14px}
+  .top button{background:#222e52;padding:6px 12px;min-height:38px;font-size:20px}.top b{font-size:17px}
+  main{padding:14px}h1{font-size:20px}
+  .card{padding:14px;border-radius:10px}
+  table.rt thead{display:none}
+  table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+  table.rt tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;background:#fff}
+  table.rt td{border:0;padding:5px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+  table.rt td::before{content:attr(data-l);color:var(--mut);font-size:12px;text-align:left;flex-shrink:0}
+  table.rt td.full{display:block;text-align:left}table.rt td.full::before{display:block;margin-bottom:4px}
+  table.rt td.title{font-weight:700;font-size:16px;justify-content:flex-start}table.rt td.title::before{display:none}
+  .att-row{flex-wrap:wrap}.att-row .seg{width:100%}.seg label{flex:1;text-align:center}
+  .grid{grid-template-columns:1fr 1fr}.stat b{font-size:19px}
+  label{flex:1 1 100%}.row>.form-actions{flex:1 1 100%}.row>.form-actions button{width:100%}
+}
