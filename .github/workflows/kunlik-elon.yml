@@ -1,11 +1,13 @@
 name: Kunlik e'lon (mini app)
 on:
   schedule:
-    - cron: "0 5 * * *"   # 05:00 UTC = 10:00 Toshkent
-    - cron: "30 5 * * *"  # zaxira: GitHub cron'ni kechiktirsa/o'tkazib yuborsa (takror joylamaydi)
-    - cron: "0 6 * * *"   # zaxira
-    - cron: "0 7 * * *"   # zaxira
+    # GitHub cron'i kechikadi yoki o'tkazib yuboradi: 10:00 dan 17:00 gacha (Toshkent) har 30 daqiqada urinadi.
+    # Skript kuniga bir martadan ortiq joylamaydi.
+    - cron: "*/30 5-12 * * *"
   workflow_dispatch:
+concurrency:
+  group: kunlik-elon
+  cancel-in-progress: false
 jobs:
   elon:
     runs-on: ubuntu-latest
