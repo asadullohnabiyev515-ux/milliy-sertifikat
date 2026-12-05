@@ -72,7 +72,8 @@ def main():
         r.raise_for_status()
         for e in r.json().get("elonlar", []):
             if e.get("sarlavha") == sarlavha and str(e.get("vaqt", "")).startswith(sana.isoformat()):
-                sys.exit("Bu kun uchun e'lon allaqachon joylangan — o'tkazib yuborildi")
+                print("Bu kun uchun e'lon allaqachon joylangan — o'tkazib yuborildi")
+                return
 
     with open(png, "rb") as f:
         rasm = "data:image/png;base64," + base64.b64encode(f.read()).decode()
