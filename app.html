@@ -458,6 +458,7 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
       <div class="e-tile" onclick="go('p-games',-1)"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g5"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.5 2.5 0 0 1-4.4 1.1L15 15H9l-1.9 2.1A2.5 2.5 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7zM7 10v3M5.5 11.5h3M15.5 11h.01M17.5 13h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>O'yinlar</b><small>Memory · Duel</small></div>
       <div class="e-tile" onclick="go('p-moddabaza',-1)"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g8"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></svg></div><b>Moddalar bazasi</b><small>Formula va nomlar</small></div>
       <div class="e-tile" onclick="go('p-reaksiya',-1)"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g7"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div><b>Reaksiyalar</b><small>Reagent → mahsulot</small></div>
+      <div class="e-tile" onclick="geniyOch()"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g3"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Kimyo AI Geniy</b><small>Ovozli ustoz</small></div>
     </div>
   </div>
 </div>
@@ -7648,6 +7649,17 @@ function jEruvRender(){
   el.innerHTML=legend+html;
 }
 
+// Kimyo AI Geniy (alohida ovozli ustoz). Deploy qilingach shu yerga havolani yozing:
+//  - Telegram direct link (tavsiya): 'https://t.me/Med_Star_Uz_bot/geniy'  (BotFather > /newapp)
+//  - yoki to'g'ridan-to'g'ri sayt: 'https://kimyo-geniy.onrender.com/'
+var GENIY_LINK='';
+function geniyOch(){
+  if(!GENIY_LINK){alert('Kimyo AI Geniy tez orada ishga tushadi!');return;}
+  try{
+    if(/^https:\/\/t\.me\//.test(GENIY_LINK)&&tg&&tg.openTelegramLink){tg.openTelegramLink(GENIY_LINK);return;}
+  }catch(e){}
+  location.href=GENIY_LINK;
+}
 function jadvalInit(){
   if(jInited)return; jInited=true;
   JEDATA.forEach(function(e){jGrid[e[5]+','+e[6]]=e;jByZ[e[0]]=e;});
