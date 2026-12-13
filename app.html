@@ -3663,7 +3663,8 @@ async function kRuxsatYukla(){
 }
 // Referal qulfi: mavzu PDF/mashqlari uchun kerakli taklif qilingan do'stlar soni (server: required_referrals)
 function kRefTalab(m){var t=K.refTalab&&K.refTalab[kKey(m&&m.fayl)];return t==null?((m&&m.required_referrals)||0):t;}
-function kRefQoldi(m){return (m&&m.fayl&&!K.ustoz)?Math.max(0,kRefTalab(m)-(K.refSoni||0)):0;}
+var REFERAL_QULF=false; // referal qulfi vaqtincha o'chirilgan; qayta yoqish: true
+function kRefQoldi(m){return (REFERAL_QULF&&m&&m.fayl&&!K.ustoz)?Math.max(0,kRefTalab(m)-(K.refSoni||0)):0;}
 function kRefModalOch(m){
   var q=kRefQoldi(m);
   document.getElementById('refModalMatn').textContent='Ushbu qo‘llanmani ochish uchun yana '+q+' ta do‘stingizni taklif qiling';
