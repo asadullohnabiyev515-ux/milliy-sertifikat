@@ -206,6 +206,20 @@ body[data-tema="yorug"] #tema-tog{background:#fff;border-color:var(--c-border2);
 .k-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:var(--e-mono);font-weight:700;font-size:.85rem;flex-shrink:0;background:var(--c-card3);color:var(--c-fg)}
 .k-num.ok{background:rgba(63,165,138,.16);color:var(--e-brand2)}
 .k-lock{opacity:.55}
+.sc-card{--ac:#FACC15;width:100%;max-width:340px;margin:16px auto 0;box-sizing:border-box;background:#141E33;border:3px solid var(--ac);border-radius:28px;padding:20px 16px 16px;text-align:center;box-shadow:0 0 28px color-mix(in srgb,var(--ac) 35%,transparent)}
+.sc-title{font-weight:800;font-size:.82rem;letter-spacing:.5px;color:var(--ac)}
+.sc-date{font-size:.68rem;color:#8B9AB8;margin-top:2px}
+.sc-lbl{font-size:.62rem;font-weight:700;color:#8B9AB8;margin-top:14px;letter-spacing:.6px}
+.sc-name{font-size:1.05rem;font-weight:800;color:#F8FAFC;word-break:break-word;margin-top:2px}
+.sc-score{font-size:4.2rem;font-weight:900;line-height:1.05;color:var(--ac);margin-top:8px}
+.sc-sl{font-size:.74rem;font-weight:700;color:#F8FAFC}
+.sc-badge{display:inline-block;margin-top:12px;background:var(--ac);color:#0B1120;font-weight:800;font-size:.78rem;border-radius:999px;padding:8px 16px}
+.sc-stat{margin-top:14px;background:#0F1830;border:1px solid #26334F;border-radius:14px;padding:10px;font-size:.74rem;font-weight:600;color:#F8FAFC;line-height:1.6}
+.sc-stat span{color:#8B9AB8;font-weight:400}
+.sc-foot{margin-top:12px;font-size:.7rem;color:#F8FAFC;font-weight:600}
+.sc-foot b{display:block;color:var(--ac);font-size:.82rem;margin-top:2px}
+.ref-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;align-items:center;justify-content:center;padding:20px}
+.ref-modal>div{max-width:340px;width:100%;background:var(--c-bg);color:var(--c-fg);border:1px solid var(--c-border3);border-radius:20px;padding:22px;text-align:center}
 .k-soon{font-family:var(--e-mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;color:var(--c-muted);background:var(--c-card3);border-radius:99px;padding:3px 8px;white-space:nowrap}
 .k-mhero{background:linear-gradient(150deg,#5cb89d,#3c9a80);color:#fff;border-radius:20px;padding:14px 16px;display:grid;gap:8px}
 .k-mhero b{font-size:1.1rem;font-weight:900}
@@ -596,6 +610,21 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
   <div style="font-size:1.2rem;font-weight:800;margin-bottom:8px" id="p3c-ball">Barakalla!</div>
   <div style="font-size:.88rem;color:rgba(255,255,255,.4)" id="p3c-foiz">Javoblaringiz yuborildi.</div>
   <div style="font-size:.82rem;color:rgba(255,255,255,.5);margin-top:8px" id="p3c-sub"></div>
+  <div id="p3c-sert" style="display:none;width:100%;max-width:340px">
+    <div class="sc-card" id="sc-card">
+      <div class="sc-title" id="sc-title">KIMYO • MILLIY SERTIFIKAT</div>
+      <div class="sc-date" id="sc-date"></div>
+      <div class="sc-lbl">ISHTIROKCHI:</div>
+      <div class="sc-name" id="sc-name"></div>
+      <div class="sc-score" id="sc-score">0.0</div>
+      <div class="sc-sl">UMUMIY RASCH BALI</div>
+      <div class="sc-badge" id="sc-badge"></div>
+      <div class="sc-stat"><div id="sc-correct"></div><span>Baholash shkalasi: Rasch Model</span></div>
+      <div class="sc-foot">Sen ham o‘z bilimingni hoziroq sinab ko‘r!<b id="sc-link"></b></div>
+    </div>
+    <button class="btn btn-green" onclick="sertDostgaYubor()">📤 Do‘stga yuborish</button>
+    <button class="btn btn-out" id="sc-botBtn" onclick="sertBotgaOl()">🖼 Rasmni botga olish</button>
+  </div>
   <div id="p3c-qismlar" style="display:none;margin-top:14px;max-width:320px;width:100%;background:rgba(255,255,255,.04);border-radius:12px;padding:12px 16px;text-align:left"></div>
   <button class="btn btn-outline" id="p3c-xato-btn" style="display:none;margin-top:16px;max-width:280px" onclick="p3cXatoToggle()"></button>
   <div id="p3c-xatolar" style="display:none;margin-top:12px;max-width:420px;width:100%;text-align:left"></div>
@@ -604,6 +633,17 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
     <div id="p3c-savolballari" style="text-align:left"></div>
   </div>
   <button class="btn btn-green" id="boshbtn" style="margin-top:16px;max-width:200px">🏠 Bosh sahifa</button>
+</div>
+
+<!-- REFERAL QULFI MODALI -->
+<div id="refModal" class="ref-modal" onclick="if(event.target===this)refModalYop()">
+  <div>
+    <div style="font-size:2.6rem">🔒</div>
+    <div id="refModalMatn" style="font-weight:700;margin:10px 0 6px;line-height:1.4"></div>
+    <div id="refModalSub" style="font-size:.78rem;color:var(--c-muted2);margin-bottom:6px"></div>
+    <button class="btn btn-green" onclick="refUlash();">👥 Do‘stni taklif qilish</button>
+    <button class="btn btn-out" onclick="refModalYop()">Yopish</button>
+  </div>
 </div>
 
 <!-- XATO SAVOLLAR MODALI (natijalarni keyinchalik qayta ko'rish uchun) -->
@@ -2810,6 +2850,7 @@ async function tYubor(){
       var e4=document.getElementById('p3c-sub');
       if(e4)e4.textContent=tDostRejim?(sub+' ('+esc(tUD.ism)+" uchun topshirildi — sertifikat shu qurilmaga keladi, do'stingizga yetkazib qo'ying)"):sub;
       qismlarChiz('p3c-qismlar',d);
+      sertKartaToldir(d);
       var xbtn=document.getElementById('p3c-xato-btn');
       if(xbtn){
         if(d.xato_ochiq===false){
@@ -2840,6 +2881,49 @@ async function tYubor(){
       go('p3c',-1);document.getElementById('p3c').style.display='flex';
     }else{xb('yxb','err',d.detail||'Xato');btn.disabled=false;btn.textContent='📨 Yuborish';}
   }catch(e){xb('yxb','err',e&&e.name==='AbortError'?"Server uyg'onmoqda, biroz kutib qayta urining":'Xato');btn.disabled=false;btn.textContent='📨 Yuborish';}
+}
+
+// ---------- VIRAL NATIJA KARTASI ----------
+var SERT_DARAJA={'A+':['#FACC15','OLIY DARAJA'],'A':['#22C55E','YUQORI DARAJA'],'B+':['#38BDF8','YAXSHI NATIJA'],'B':['#818CF8','O‘RTA YUQORI'],'C+':['#FB923C','QONIQARLI'],'C':['#F87171','BOSHLANG‘ICH']};
+var SERT={};
+// Backend (_sertifikat_daraja) bilan bir xil chegaralar; 46 dan past — sertifikat yo'q
+function sertDaraja(b){return b>=70?'A+':b>=65?'A':b>=60?'B+':b>=55?'B':b>=50?'C+':b>=46?'C':null;}
+function sertKartaToldir(d){
+  var box=document.getElementById('p3c-sert');if(!box)return;
+  box.style.display='none';SERT={};
+  var gr=sertDaraja(d.ball);
+  if(d.ball_asosiy==null||!gr)return; // faqat Milliy Sertifikat testi va daraja berilgan natija
+  var ism=((tUD.ism||'')+' '+(tUD.familiya||'')).trim()||(CU&&CU.name)||'Ishtirokchi';
+  var sarl=((tUD.fan||'Kimyo')+'').toUpperCase()+' • MILLIY SERTIFIKAT';
+  SERT={ism:ism,ball:d.ball,daraja:gr,togri:d.togri_soni,jami:d.jami,sarl:sarl};
+  var dr=SERT_DARAJA[gr],foiz=d.jami?Math.round(d.togri_soni/d.jami*100):0;
+  document.getElementById('sc-card').style.setProperty('--ac',dr[0]);
+  document.getElementById('sc-title').textContent=sarl;
+  document.getElementById('sc-date').textContent=new Date().toLocaleDateString('ru-RU');
+  document.getElementById('sc-name').textContent=ism;
+  document.getElementById('sc-score').textContent=Number(d.ball).toFixed(1);
+  document.getElementById('sc-badge').textContent='DARAJA: '+gr+' • '+dr[1];
+  document.getElementById('sc-correct').textContent='To‘g‘ri javoblar: '+d.togri_soni+' / '+d.jami+' ('+foiz+'%)';
+  document.getElementById('sc-link').textContent='t.me/'+BOT_USERNAME;
+  box.style.display='block';
+}
+function sertDostgaYubor(){
+  if(!SERT.daraja)return;
+  var matn='🎓 Men '+SERT.sarl+' testida '+Number(SERT.ball).toFixed(1)+' ball (daraja '+SERT.daraja+') oldim! Sen ham o‘z bilimingni sinab ko‘r:';
+  var url='https://t.me/share/url?url='+encodeURIComponent(refHavola())+'&text='+encodeURIComponent(matn);
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');
+}
+function sertXabar(m){if(tg&&tg.showAlert)tg.showAlert(m);else alert(m);}
+async function sertBotgaOl(){
+  if(!SERT.daraja||!CU.id)return;
+  var b=document.getElementById('sc-botBtn');b.disabled=true;
+  try{
+    var r=await apiFetch(API+'/api/send-certificate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({telegram_id:CU.id,full_name:SERT.ism,rasch_score:SERT.ball,grade:SERT.daraja,correct_count:SERT.togri,total_count:SERT.jami,test_title:SERT.sarl})},45000);
+    var d=await r.json().catch(function(){return {};});
+    sertXabar(r.ok&&d.success?'✅ Sertifikat rasmi botga yuborildi! Bot chatini tekshiring.':(d.detail||'Rasmni yuborib bo‘lmadi'));
+  }catch(e){sertXabar('Serverga ulanib bo‘lmadi');}
+  b.disabled=false;
 }
 
 // KITOBLAR
@@ -3273,7 +3357,7 @@ async function faollikBelgila(){
 }
 var BOT_USERNAME='Med_Star_Uz_bot';
 function refLinkOch(){
-  document.getElementById('ref-link').textContent='https://t.me/'+BOT_USERNAME+'?start=ref'+(CU.id||0);
+  document.getElementById('ref-link').textContent=refHavola();
   refStatLoad();
 }
 async function refStatLoad(){
@@ -3285,8 +3369,10 @@ async function refStatLoad(){
     document.getElementById('ref-coin').textContent=d.coin_ishlandi||0;
   }catch(e){}
 }
+function refHavola(){return 'https://t.me/'+BOT_USERNAME+'?start=ref_'+(CU.id||0);}
+function refModalYop(){document.getElementById('refModal').style.display='none';}
 function refUlash(){
-  var link='https://t.me/'+BOT_USERNAME+'?start=ref'+(CU.id||0);
+  var link=refHavola();
   var matn="EduTest — kimyo va matematikani o'rganish uchun ajoyib platforma! Qo'shiling:";
   if(tg&&tg.openTelegramLink){
     tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(matn));
@@ -3572,9 +3658,19 @@ function kMavzuOchiq(b,i,p){if(b.mavzular[i].otilgan||(K.ustoz&&b.mavzular[i].fa
 // Kurs faqat ustoz biriktirgan guruh a'zolariga ochiq; ruxsatni server beradi va tekshiradi
 async function kRuxsatYukla(){
   K.ruxsat=null;K.ustoz=false;
-  try{var r=await apiFetch(API+'/kurslar/ruxsat/'+CU.id,null,20000);if(r.ok){var d=await r.json();K.ruxsat=d.bolimlar||[];K.mavzuRuxsat=d.mavzular||null;K.ustoz=!!d.ustoz;}}catch(e){}
+  try{var r=await apiFetch(API+'/kurslar/ruxsat/'+CU.id,null,20000);if(r.ok){var d=await r.json();K.ruxsat=d.bolimlar||[];K.mavzuRuxsat=d.mavzular||null;K.ustoz=!!d.ustoz;K.refSoni=d.referral_count||0;K.refTalab=d.required_referrals||{};}}catch(e){}
   return K.ruxsat;
 }
+// Referal qulfi: mavzu PDF/mashqlari uchun kerakli taklif qilingan do'stlar soni (server: required_referrals)
+function kRefTalab(m){var t=K.refTalab&&K.refTalab[kKey(m&&m.fayl)];return t==null?((m&&m.required_referrals)||0):t;}
+function kRefQoldi(m){return (m&&m.fayl&&!K.ustoz)?Math.max(0,kRefTalab(m)-(K.refSoni||0)):0;}
+function kRefModalOch(m){
+  var q=kRefQoldi(m);
+  document.getElementById('refModalMatn').textContent='Ushbu qo‘llanmani ochish uchun yana '+q+' ta do‘stingizni taklif qiling';
+  document.getElementById('refModalSub').textContent='Taklif qilinganlar: '+(K.refSoni||0)+' / '+kRefTalab(m);
+  document.getElementById('refModal').style.display='flex';
+}
+function kRefBosish(i){var b=kBolim();if(b&&b.mavzular[i])kRefModalOch(b.mavzular[i]);}
 function kRuxsatBor(id){return !!(K.ruxsat&&K.ruxsat.indexOf(id)>=0);}
 async function kurslarOch(){
   go('p-kurslar',-1);
@@ -3604,17 +3700,19 @@ async function kBolimOch(id){
   var b=kBolim(),p=kProg();if(!b)return;
   document.getElementById('k-bolim-nom').textContent=b.nom;
   document.getElementById('k-mavzular').innerHTML='<div class="e-list">'+b.mavzular.map(function(m,i){
-    var ochiq=kMavzuOchiq(b,i,p),done=m.fayl&&p[kKey(m.fayl)]&&p[kKey(m.fayl)].done;
+    var refYopiq=kRefQoldi(m)>0;
+    var ochiq=!refYopiq&&kMavzuOchiq(b,i,p),done=m.fayl&&p[kKey(m.fayl)]&&p[kKey(m.fayl)].done;
     var ustozYopiq=m.fayl&&!kMavzuRuxsatBor(m);
-    var sub=m.fayl?(m.otilgan?"Darsda o'tilgan · takrorlash uchun ochiq":(ustozYopiq?'🔒 Ustoz hali ochmagan':(m.savollar+' savol · 5 bosqich'))):'Kontent tayyorlanmoqda';
+    var sub=m.fayl?(m.otilgan?"Darsda o'tilgan · takrorlash uchun ochiq":(refYopiq?'🔒 '+kRefQoldi(m)+' ta do‘st taklif qiling':ustozYopiq?'🔒 Ustoz hali ochmagan':(m.savollar+' savol · 5 bosqich'))):'Kontent tayyorlanmoqda';
     var ong=!m.fayl?'<span class="k-soon">TEZ ORADA</span>':(!ochiq?'🔒':(done?'<span class="e-pill hi">✓</span>':'<span class="e-lchev">'+'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+'</span>'));
-    var bos=(m.fayl&&ochiq)?' onclick="kMavzuOch('+i+')"':' style="cursor:default"';
+    var bos=(m.fayl&&ochiq)?' onclick="kMavzuOch('+i+')"':(refYopiq?' onclick="kRefBosish('+i+')" style="cursor:pointer"':' style="cursor:default"');
     return '<div class="e-li'+((m.fayl&&ochiq)?'':' k-lock')+'"'+bos+'><span class="k-num'+(done?' ok':'')+'">'+(i+1)+'</span><div class="t"><b>'+kEsc(m.nom)+'</b><small>'+sub+'</small></div>'+ong+'</div>';
   }).join('')+'</div>'+(b.mavzular.some(function(m){return m.fayl;})?'<div class="k-intro" style="margin-top:10px">'+(K.ustoz?'Ustoz rejimi: barcha mavzu va bosqichlar ochiq.':'Mavzuni ustoz ochadi; ochilgan mavzu oldingisi 60%+ bilan o\'tilgach ishlanadi.')+'</div>':'');
 }
 async function kMavzuOch(i){
   var b=kBolim();if(!b)return;
   var m=b.mavzular[i];
+  if(m&&kRefQoldi(m)>0){kRefModalOch(m);return;}
   if(!m||!m.fayl||!kMavzuOchiq(b,i,kProg()))return;
   K.mavzuIdx=i;K.mavzuOtilgan=!!m.otilgan;go('p-kmavzu',-1);
   document.getElementById('k-mavzu-nom').textContent=m.nom;
@@ -3747,6 +3845,7 @@ function kNazariyKeyin(){
 }
 function kPdfOch(){
   var bq=K.mavzu&&K.mavzu.bosqichlar[K.bosqich];if(!bq||!bq.pdf)return;
+  var bm=kBolim()&&kBolim().mavzular[K.mavzuIdx];if(bm&&kRefQoldi(bm)>0){kRefModalOch(bm);return;}
   var url=new URL('assets/kurslar/'+bq.pdf,location.href).href;
   try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink){Telegram.WebApp.openLink(url);return;}}catch(e){}
   window.open(url,'_blank');

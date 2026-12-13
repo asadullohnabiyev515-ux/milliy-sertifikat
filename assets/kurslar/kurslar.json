@@ -10,73 +10,87 @@
      "nom": "Alkanlar",
      "otilgan": true,
      "fayl": "organik/alkanlar.json",
-     "savollar": 91
+     "savollar": 91,
+     "required_referrals": 0
     },
     {
      "id": "sikloalkanlar",
-     "nom": "Sikloalkanlar"
+     "nom": "Sikloalkanlar",
+     "required_referrals": 1
     },
     {
      "id": "alkenlar",
-     "nom": "Alkenlar"
+     "nom": "Alkenlar",
+     "required_referrals": 1
     },
     {
      "id": "alkadiyenlar",
      "nom": "Alkadiyenlar va kauchuklar",
      "fayl": "organik/alkadiyenlar.json",
-     "savollar": 106
+     "savollar": 106,
+     "required_referrals": 0
     },
     {
      "id": "alkinlar",
      "nom": "Alkinlar",
      "fayl": "organik/alkinlar.json",
-     "savollar": 116
+     "savollar": 116,
+     "required_referrals": 1
     },
     {
      "id": "arenlar",
      "nom": "Arenlar",
      "fayl": "organik/arenlar.json",
-     "savollar": 130
+     "savollar": 130,
+     "required_referrals": 1
     },
     {
      "id": "spirtlar",
      "nom": "Spirtlar",
      "fayl": "organik/spirtlar.json",
-     "savollar": 139
+     "savollar": 139,
+     "required_referrals": 2
     },
     {
      "id": "fenollar",
      "nom": "Fenollar",
      "fayl": "organik/fenollar.json",
-     "savollar": 110
+     "savollar": 110,
+     "required_referrals": 2
     },
     {
      "id": "aldegidlar",
      "nom": "Aldegidlar va ketonlar",
      "fayl": "organik/aldegidlar.json",
-     "savollar": 106
+     "savollar": 106,
+     "required_referrals": 3
     },
     {
      "id": "kislotalar",
      "nom": "Karbon kislotalar",
      "fayl": "organik/kislotalar.json",
-     "savollar": 100
+     "savollar": 100,
+     "required_referrals": 3
     },
     {
      "id": "efirlar",
-     "nom": "Murakkab efirlar va yog'lar"
+     "nom": "Murakkab efirlar va yog'lar",
+     "required_referrals": 2
     },
     {
      "id": "uglevodlar",
-     "nom": "Uglevodlar"
+     "nom": "Uglevodlar",
+     "required_referrals": 3
     },
     {
      "id": "aminlar",
-     "nom": "Aminlar"
+     "nom": "Aminlar",
+     "required_referrals": 3
     },
     {
      "id": "oqsillar",
-     "nom": "Aminokislotalar va oqsillar"
+     "nom": "Aminokislotalar va oqsillar",
+     "required_referrals": 3
     }
    ]
   },

@@ -27,21 +27,22 @@ HARFLAR = "ABCD"
 # Bo'limlar va mavzular tartibi. "fayl" yo'q mavzu ilovada "Tez orada" bo'lib turadi.
 KATALOG = [
     {"id": "organik", "nom": "Organik kimyo", "tavsif": "Uglevodorodlar va ularning hosilalari", "mavzular": [
+        # "required_referrals": PDF qo'llanma/mavzuni ochish uchun taklif qilinishi kerak bo'lgan do'stlar soni (0 — bepul)
         # "otilgan": darsda o'tib bo'lingan — ochiq turadi (bosqichlari ham), keyingi mavzu uchun shart emas
-        {"id": "alkanlar", "nom": "Alkanlar", "fayl": "organik/alkanlar", "otilgan": True},
-        {"id": "sikloalkanlar", "nom": "Sikloalkanlar"},
-        {"id": "alkenlar", "nom": "Alkenlar"},
-        {"id": "alkadiyenlar", "nom": "Alkadiyenlar va kauchuklar", "fayl": "organik/alkadiyenlar"},
-        {"id": "alkinlar", "nom": "Alkinlar", "fayl": "organik/alkinlar"},
-        {"id": "arenlar", "nom": "Arenlar", "fayl": "organik/arenlar"},
-        {"id": "spirtlar", "nom": "Spirtlar", "fayl": "organik/spirtlar"},
-        {"id": "fenollar", "nom": "Fenollar", "fayl": "organik/fenollar"},
-        {"id": "aldegidlar", "nom": "Aldegidlar va ketonlar", "fayl": "organik/aldegidlar"},
-        {"id": "kislotalar", "nom": "Karbon kislotalar", "fayl": "organik/kislotalar"},
-        {"id": "efirlar", "nom": "Murakkab efirlar va yog'lar"},
-        {"id": "uglevodlar", "nom": "Uglevodlar"},
-        {"id": "aminlar", "nom": "Aminlar"},
-        {"id": "oqsillar", "nom": "Aminokislotalar va oqsillar"},
+        {"id": "alkanlar", "required_referrals": 0, "nom": "Alkanlar", "fayl": "organik/alkanlar", "otilgan": True},
+        {"id": "sikloalkanlar", "required_referrals": 1, "nom": "Sikloalkanlar"},
+        {"id": "alkenlar", "required_referrals": 1, "nom": "Alkenlar"},
+        {"id": "alkadiyenlar", "required_referrals": 0, "nom": "Alkadiyenlar va kauchuklar", "fayl": "organik/alkadiyenlar"},
+        {"id": "alkinlar", "required_referrals": 1, "nom": "Alkinlar", "fayl": "organik/alkinlar"},
+        {"id": "arenlar", "required_referrals": 1, "nom": "Arenlar", "fayl": "organik/arenlar"},
+        {"id": "spirtlar", "required_referrals": 2, "nom": "Spirtlar", "fayl": "organik/spirtlar"},
+        {"id": "fenollar", "required_referrals": 2, "nom": "Fenollar", "fayl": "organik/fenollar"},
+        {"id": "aldegidlar", "required_referrals": 3, "nom": "Aldegidlar va ketonlar", "fayl": "organik/aldegidlar"},
+        {"id": "kislotalar", "required_referrals": 3, "nom": "Karbon kislotalar", "fayl": "organik/kislotalar"},
+        {"id": "efirlar", "required_referrals": 2, "nom": "Murakkab efirlar va yog'lar"},
+        {"id": "uglevodlar", "required_referrals": 3, "nom": "Uglevodlar"},
+        {"id": "aminlar", "required_referrals": 3, "nom": "Aminlar"},
+        {"id": "oqsillar", "required_referrals": 3, "nom": "Aminokislotalar va oqsillar"},
     ]},
     {"id": "anorganik", "nom": "Anorganik kimyo", "tavsif": "Elementlar va ularning birikmalari", "mavzular": [
         {"id": "vodorod", "nom": "Vodorod va kislorod"},
@@ -184,6 +185,8 @@ def main():
             yozuv = {"id": m["id"], "nom": m["nom"]}
             if m.get("otilgan"):
                 yozuv["otilgan"] = True
+            if "required_referrals" in m:
+                yozuv["required_referrals"] = m["required_referrals"]
             if "fayl" in m:
                 src = manba_yukla(m["fayl"])
                 bosqichlar = []
@@ -219,6 +222,7 @@ def main():
                 yozuv["savollar"] = sum(len(x.get("savollar", [])) for x in bosqichlar)
                 print(f"  {m['fayl']}: {len(bosqichlar)} bosqich, {yozuv['savollar']} savol")
                 sk["mavzular"].append({"fayl": m["fayl"], "nom": m["nom"], "otilgan": bool(m.get("otilgan")),
+                                       "required_referrals": m.get("required_referrals", 0),
                                        "bosqichlar": [{"tur": x["tur"], "nom": x["nom"]} for x in bosqichlar]})
             bolim["mavzular"].append(yozuv)
         katalog.append(bolim)
