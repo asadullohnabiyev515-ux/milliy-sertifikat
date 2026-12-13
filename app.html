@@ -7281,20 +7281,23 @@ var WS_COLORS=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#06b6d4','#f97
 // darajasi qoldirildi (katta holat maydonida bu ham hali chinakam qiyin).
 var WS_LEVELS=[
   {colors:2,empty:1},{colors:3,empty:1},{colors:4,empty:1},{colors:5,empty:1}, // 1-4
-  {colors:6,empty:1},{colors:7,empty:1},{colors:8,empty:2},{colors:8,empty:1}, // 5-8
-  {colors:9,empty:2},{colors:9,empty:1},{colors:10,empty:2},{colors:10,empty:1},// 9-12
-  {colors:11,empty:2},{colors:11,empty:1},{colors:12,empty:2},{colors:12,empty:1},// 13-16
-  {colors:13,empty:2},{colors:13,empty:1},{colors:14,empty:2},{colors:14,empty:1},// 17-20
-  {colors:15,empty:2},{colors:15,empty:1},                                        // 21-22
+  {colors:6,empty:1},{colors:7,empty:1},{colors:8,empty:1},{colors:8,empty:1}, // 5-8
+  {colors:9,empty:1},{colors:9,empty:1},{colors:10,empty:1},{colors:10,empty:1},// 9-12
+  {colors:11,empty:1},{colors:11,empty:1},{colors:12,empty:1},{colors:12,empty:1},// 13-16
+  {colors:13,empty:1},{colors:13,empty:1},{colors:14,empty:1},{colors:14,empty:1},// 17-20
+  {colors:15,empty:1},{colors:15,empty:1},                                        // 21-22
   // ── 2-qism ──
-  {colors:16,empty:2},{colors:16,empty:1},{colors:17,empty:2},{colors:17,empty:1},// 23-26
-  {colors:18,empty:2},{colors:18,empty:1},{colors:19,empty:2},{colors:19,empty:1},// 27-30
-  {colors:20,empty:2},{colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},// 31-34
+  {colors:16,empty:1},{colors:16,empty:1},{colors:17,empty:1},{colors:17,empty:1},// 23-26
+  {colors:18,empty:1},{colors:18,empty:1},{colors:19,empty:1},{colors:19,empty:1},// 27-30
+  {colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},// 31-34
   {colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},// 35-38
   {colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},// 39-42
   {colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},// 43-46
   {colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1},{colors:20,empty:1} // 47-50
 ];
+// Yashirin qatlam rejimi: shu darajadan boshlab probirkaning faqat tepadagi
+// rang bloki ko'rinadi, pastdagilari "?" — quyib ochilgandan keyin ko'rinadi.
+var WS_HIDDEN_START=12;
 var WS_PART2_START=23;
 // DIQQAT: kalit nomi 'ws_max'dan 'ws_max_v2'ga ATAYLAB o'zgartirildi —
 // foydalanuvchi so'rovi bo'yicha HAMMA o'quvchini 1-leveldan qaytadan
@@ -7333,7 +7336,7 @@ function wsGenerateSolvable(colors,empty){
   var tubes=[];
   for(var c=0;c<colors;c++) tubes.push([c,c,c,c]);
   for(var i=0;i<empty;i++) tubes.push([]);
-  var n=tubes.length,walkLen=Math.max(60,colors*14);
+  var n=tubes.length,walkLen=Math.max(200,colors*45);
   for(var step=0;step<walkLen;step++){
     var opts=[];
     for(var ai=0;ai<n;ai++){
@@ -7358,13 +7361,28 @@ function wsGenerateSolvable(colors,empty){
   }
   return tubes;
 }
+function wsMixedEnough(tubes,colors){
+  var blocks=0,full=0;
+  for(var i=0;i<tubes.length;i++){
+    var t=tubes[i];
+    if(!t.length)continue;
+    if(t.length===4&&t.every(function(c){return c===t[0];}))full++;
+    var b=1;for(var j=1;j<t.length;j++) if(t[j]!==t[j-1]) b++;
+    blocks+=b;
+  }
+  return full===0&&blocks>=Math.ceil(colors*4*0.62);
+}
 function wsStart(lv){
   if(lv)wsLevel=lv;
   var d=WS_LEVELS[wsLevel-1];
   wsMoves=0;wsSelected=-1;wsRunning=true;wsHistory=[];wsHintFrom=-1;wsHintTo=-1;
+  // Sifat tekshiruvi: tayyor (to'la bir rangli) probirka bo'lmasin va
+  // probirkalar yetarlicha aralash bo'lsin (kamida ~62% darajada bloklar ko'p).
+  var tries=0;
   do{
     wsTubes=wsGenerateSolvable(d.colors,d.empty);
-  }while(wsTubes.every(wsSorted)); // darkor bo'lsa qayta generatsiya (allaqachon yechilgan holat chiqmasin)
+    tries++;
+  }while(tries<60&&!wsMixedEnough(wsTubes,d.colors));
   document.getElementById('ws-win').style.display='none';
   document.getElementById('ws-moves').textContent=0;
   wsUpdateHeader();
@@ -7376,7 +7394,7 @@ function wsUpdateHeader(){
   var n=d.colors+d.empty;
   var qism=wsLevel>=WS_PART2_START?'2-qism · ':'1-qism · ';
   document.getElementById('ws-level-txt').textContent='Level '+wsLevel;
-  document.getElementById('ws-level-sub').textContent=qism+d.colors+' rang · '+n+' probirka';
+  document.getElementById('ws-level-sub').textContent=qism+d.colors+' rang · '+n+' probirka'+(wsLevel>=WS_HIDDEN_START?' · 🔍 yashirin':'');
   var pct=Math.round(wsLevel/WS_LEVELS.length*100);
   document.getElementById('ws-progress').style.width=pct+'%';
 }
@@ -7553,7 +7571,11 @@ function wsRender(){
       html+='<div style="width:'+tw+'px;height:'+(ch*4)+'px;border:2.5px solid '+wc+';border-top:none;border-radius:0 0 '+br+'px '+br+'px;overflow:hidden;background:rgba(0,0,0,.15);box-sizing:border-box;display:flex;flex-direction:column;'+sh+'">';
       var empty=4-tube.length;
       for(var ev=0;ev<empty;ev++) html+='<div style="flex:1"></div>';
-      for(var ci=tube.length-1;ci>=0;ci--) html+='<div style="flex:1;background:'+WS_COLORS[tube[ci]]+'"></div>';
+      var visFrom=(wsLevel>=WS_HIDDEN_START)?tube.length-wsTopCount(tube):0;
+      for(var ci=tube.length-1;ci>=0;ci--){
+        if(ci<visFrom) html+='<div style="flex:1;background:#374151;color:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:'+Math.max(9,Math.round(ch*.4))+'px;font-weight:800;border-top:1px solid rgba(0,0,0,.25)">?</div>';
+        else html+='<div style="flex:1;background:'+WS_COLORS[tube[ci]]+'"></div>';
+      }
       html+='</div></div>';
     }
     html+='</div>';
