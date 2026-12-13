@@ -1328,6 +1328,23 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
 </div>
 
 <!-- KIMYO KURSLARI: bo'limlar → mavzular → bosqichlar (nazariya / mashq) -->
+<div id="p-kurs" class="page" style="padding-bottom:90px">
+  <div class="top e-head">
+    <button class="e-ibtn" onclick="go('p1',0)" aria-label="Orqaga"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="e-ht"><span class="e-eyebrow">Kimyo uchun kurs</span><b>Matematika</b></div>
+  </div>
+  <div class="e-wrap"><div id="kurs-mavzu-list"></div></div>
+</div>
+<div id="p-kurs-mavzu" class="page" style="padding-bottom:90px">
+  <div class="top e-head">
+    <button class="e-ibtn" onclick="go('p-kurs',-1);kursRoyxatLoad()" aria-label="Orqaga"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="e-ht"><span class="e-eyebrow">Matematika</span><b id="kurs-mavzu-nom" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mavzu</b></div>
+  </div>
+  <div class="e-wrap">
+    <div id="kurs-mavzu-matn" class="k-intro" style="white-space:pre-wrap"></div>
+    <button class="btn btn-green" style="margin-top:12px" onclick="kursTestBoshla()">▶ Testni boshlash</button>
+  </div>
+</div>
 <div id="p-kurslar" class="page" style="padding-bottom:90px">
   <div class="top e-head">
     <button class="e-ibtn" onclick="go('p1',0)" aria-label="Orqaga"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3005,12 +3022,12 @@ async function ttNat(){
           if(ortacha!==null&&ortacha>=70){
             sertHtml='<button class="btn" style="background:linear-gradient(135deg,gold,#ca8a04);color:#1a1a1a" onclick="kursSertifikatOl()">🎓 Sertifikatni olish ('+ortacha+'%)</button>';
           }
-          bArea.innerHTML='<div style="text-align:center;padding:12px;color:#00d4aa;font-weight:700;font-size:.95rem;margin-bottom:12px">🏆 Barcha mavzular muvaffaqiyatli tugallandi!</div>'+sertHtml+'<button class="btn btn-out" onclick="go(\'p-kurs\',-1)">📐 Mavzular ro\'yxati</button>';
+          bArea.innerHTML='<div style="text-align:center;padding:12px;color:#00d4aa;font-weight:700;font-size:.95rem;margin-bottom:12px">🏆 Barcha mavzular muvaffaqiyatli tugallandi!</div>'+sertHtml+'<button class="btn btn-out" onclick="go(\'p-kurs\',-1);kursRoyxatLoad()">📐 Mavzular ro\'yxati</button>';
         }else{
-          bArea.innerHTML='<button class="btn btn-green" onclick="kursMavzuOch('+(kursMavzuIdx+1)+')">→ Keyingi mavzu</button><button class="btn btn-out" style="margin-top:8px" onclick="go(\'p-kurs\',-1)">📐 Mavzular ro\'yxati</button>';
+          bArea.innerHTML='<button class="btn btn-green" onclick="kursMavzuOch('+(kursMavzuIdx+1)+')">→ Keyingi mavzu</button><button class="btn btn-out" style="margin-top:8px" onclick="go(\'p-kurs\',-1);kursRoyxatLoad()">📐 Mavzular ro\'yxati</button>';
         }
       }else{
-        bArea.innerHTML='<div style="background:rgba(255,59,48,.1);border:1px solid rgba(255,59,48,.25);border-radius:10px;padding:10px;font-size:.82rem;color:#ff6b6b;margin-bottom:10px;text-align:center">Keyingi mavzu uchun 60%+ ball kerak!</div><button class="btn btn-green" onclick="kursTestBoshla()">🔄 Qayta urinish</button><button class="btn btn-out" style="margin-top:8px" onclick="go(\'p-kurs\',-1)">📐 Mavzular ro\'yxati</button>';
+        bArea.innerHTML='<div style="background:rgba(255,59,48,.1);border:1px solid rgba(255,59,48,.25);border-radius:10px;padding:10px;font-size:.82rem;color:#ff6b6b;margin-bottom:10px;text-align:center">Keyingi mavzu uchun 60%+ ball kerak!</div><button class="btn btn-green" onclick="kursTestBoshla()">🔄 Qayta urinish</button><button class="btn btn-out" style="margin-top:8px" onclick="go(\'p-kurs\',-1);kursRoyxatLoad()">📐 Mavzular ro\'yxati</button>';
       }
     }else if(b>=60){
       if('coin' in d)coinServerdan(d,'Mavzu topshirildi: '+ttSeqMavzular[ttSeqIdx]);
