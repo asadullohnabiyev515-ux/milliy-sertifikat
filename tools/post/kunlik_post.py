@@ -5,6 +5,7 @@ Ishlatish:
     python3 tools/post/kunlik_post.py                 # bugungi post
     python3 tools/post/kunlik_post.py --sana 2026-12-01
     python3 tools/post/kunlik_post.py --hammasi 30    # keyingi 30 kunlik postlar
+    python3 tools/post/kunlik_post.py --mode morning|evening   # kanal voronkasi (tools/post/voronka.py)
 
 Natija: tools/post/chiqish/<sana>.png (1080x1350) va <sana>.txt (izoh matni).
 Kerak: pip install pillow
@@ -330,7 +331,14 @@ def main():
     p.add_argument("--telegram", action="store_true", help="Yasalgan postni Telegramga yuborish")
     p.add_argument("--hammaga", action="store_true", help="--telegram bilan: botdagi hamma foydalanuvchiga")
     p.add_argument("--chiqish", default=os.path.join(BU, "chiqish"))
+    p.add_argument("--mode", choices=["morning", "evening"],
+                   help="kanal voronkasi: morning = Kun savoli (08:00), evening = Top-5 reyting (20:00)")
+    p.add_argument("--dry-run", action="store_true", help="--mode bilan: Telegramga yubormay, faqat ko'rsatish")
     a = p.parse_args()
+
+    if a.mode:
+        import voronka
+        return voronka.bajar(a.mode, a.dry_run)
 
     boshi = dt.date.fromisoformat(a.sana) if a.sana else dt.date.today()
     os.makedirs(a.chiqish, exist_ok=True)

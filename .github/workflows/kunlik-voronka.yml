@@ -1,0 +1,37 @@
+name: Kanal voronkasi (Kun savoli + Top-5 reyting)
+on:
+  schedule:
+    - cron: "0 3 * * *"    # 08:00 Toshkent (UTC+5) — Kun savoli
+    - cron: "0 15 * * *"   # 20:00 Toshkent (UTC+5) — Top-5 reyting
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "morning yoki evening"
+        required: true
+        default: morning
+concurrency:
+  group: kunlik-voronka
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow httpx
+      - name: Rejimni aniqlash
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then M="${{ inputs.mode }}";
+          elif [ "${{ github.event.schedule }}" = "0 3 * * *" ]; then M=morning; else M=evening; fi
+          echo "mode=$M" >> "$GITHUB_OUTPUT"
+      - run: python tools/post/kunlik_post.py --mode ${{ steps.mode.outputs.mode }}
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          BOT_USERNAME: ${{ secrets.BOT_USERNAME }}
+          CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SERT_TABLE: ${{ vars.SERT_TABLE }}
+          SERT_COLS: ${{ vars.SERT_COLS }}
