@@ -17,6 +17,7 @@ import html
 import json
 import os
 import random
+import re
 import sys
 
 import httpx
@@ -77,8 +78,21 @@ def belgila(qid, sana):
 
 
 # ---------- Savollar ----------
+# Hisob-kitob savollarini aniqlash: o'lchov birliklari, "necha", Mr/zichlik/massa ulushi va h.k.
+HISOB = re.compile(
+    r"\d\s*(g|kg|mg|l|ml|mol|kmol|%|°C|K|kJ|atm)\b|n\.?\s?sh|necha|hajm|massa|zichlik|Mr\s*=|M\s*=|"
+    r"unum|ulush|mol\b|miqdor|konsentratsiya|issiqlik|\d+\s*(g|ml|l)\b|formulasi.*aniqlang|hisobla|"
+    r"qancha|yonganda|reaksiyaga kirishdi", re.I)
+
+
+def nazariy_mi(bosqich_nom, q):
+    if re.search(r"masala|formula", bosqich_nom, re.I):
+        return False
+    return not HISOB.search(q["savol"]) and not re.search(r"^[\d\s.,]+(g|l|ml|mol|%)?$", " ".join(map(str, q["variantlar"].values())).split(" ")[0])
+
+
 def savollar_bazasi():
-    """Rasmsiz, 4 variantli mashq savollari. ID: <mavzu>-<bosqich>-<savol> (Telegram start parametriga mos)."""
+    """Rasmsiz, 4 variantli NAZARIY mashq savollari (hisob-kitob savollari chiqarib tashlanadi). ID: <mavzu>-<bosqich>-<savol> (Telegram start parametriga mos)."""
     natija = {}
     for fayl in sorted(os.listdir(KURSLAR)):
         if not fayl.endswith(".json"):
@@ -86,7 +100,7 @@ def savollar_bazasi():
         d = json.load(open(os.path.join(KURSLAR, fayl), encoding="utf-8"))
         for bi, b in enumerate(d.get("bosqichlar", [])):
             for q in b.get("savollar", []):
-                if q.get("rasm") or len(q.get("variantlar", {})) < 4:
+                if q.get("rasm") or len(q.get("variantlar", {})) < 4 or not nazariy_mi(b["nom"], q):
                     continue
                 natija[f"{d['id']}-{bi}-{q['id']}"] = (d["nom"], q)
     return natija
