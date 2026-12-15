@@ -1435,6 +1435,8 @@ body[data-tema="yorug"] .page>div>div[style*="background:rgba(255,255,255,.0"]{b
   <div id="pgames-menu" class="e-grid" style="padding:16px">
     <div class="e-tile" onclick="pgamesKategoriya('kimyo')"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Kimyo o'yinlari</b><small>3 ta o'yin</small></div>
     <div class="e-tile" onclick="pgamesKategoriya('bio')"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g7"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8 7h8M8 17h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Biologiya o'yinlari</b><small>1 ta o'yin</small></div>
+    <div class="e-tile" onclick="shaxmatOch('chess')"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g6"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20h11M8.500 17h8l.5-6.500C17 6.500 14 4 9.500 4L10 6 6 10.500l1.500 2 4-1.500c0 2.500-3 3-3 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Shaxmat</b><small>Kompyuter · 2 kishi</small></div>
+    <div class="e-tile" onclick="shaxmatOch('shashka')"><span class="e-chev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="e-ic e-g5"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c0-2.200 3.600-4 8-4s8 1.800 8 4-3.600 4-8 4-8-1.800-8-4v6c0 2.200 3.600 4 8 4s8-1.800 8-4V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Shashka</b><small>Kompyuter · 2 kishi</small></div>
   </div>
   <div id="pgames-kimyo" style="display:none;padding:16px;flex-direction:column;gap:16px">
 
@@ -9154,6 +9156,29 @@ function pgamesKategoriya(kat){
   document.getElementById('pgames-title').textContent=kat==='kimyo'?"Kimyo o'yinlari":"Biologiya o'yinlari";
   document.getElementById('pgames-kimyo').style.display=kat==='kimyo'?'flex':'none';
   document.getElementById('pgames-bio').style.display=kat==='bio'?'flex':'none';
+}
+// SHAXMAT VA SHASHKA — alohida sahifa (shaxmat/index.html) to'liq ekranli oynada ochiladi.
+// Sahifa shu yerdagi shaxmatYop() ni chaqirib yopiladi; Telegram "orqaga" tugmasi shaxmatOrqaga() ga boradi.
+var SHAXMAT_VER='1'; // shaxmat/index.html o'zgarganda oshiring (Telegram keshi uchun)
+function shaxmatNazad(){
+  var f=document.getElementById('shaxmat-oyna');
+  try{f.firstChild.contentWindow.shaxmatOrqaga();}catch(e){shaxmatYop();}
+}
+function shaxmatOch(oyin){
+  if(document.getElementById('shaxmat-oyna'))return;
+  var d=document.createElement('div');d.id='shaxmat-oyna';
+  var past=0;try{past=(tg.safeAreaInset&&tg.safeAreaInset.bottom)||0;}catch(e){}
+  d.style.cssText='position:fixed;inset:0;z-index:10000;background:'+(document.body.getAttribute('data-tema')==='yorug'?'#0c7078':'#07272d')+';padding-top:var(--tg-safe-top);padding-bottom:'+past+'px';
+  var f=document.createElement('iframe');f.title='Shaxmat va shashka';f.allow='autoplay';
+  f.style.cssText='display:block;border:0;width:100%;height:100%';
+  f.src='shaxmat/index.html?v='+SHAXMAT_VER+'&oyin='+oyin;
+  d.appendChild(f);document.body.appendChild(d);document.body.style.overflow='hidden';
+  try{tg.BackButton.onClick(shaxmatNazad);tg.BackButton.show();}catch(e){}
+}
+function shaxmatYop(){
+  var d=document.getElementById('shaxmat-oyna');if(d)d.remove();
+  document.body.style.overflow='';
+  try{tg.BackButton.offClick(shaxmatNazad);tg.BackButton.hide();}catch(e){}
 }
 function pgamesBoshga(){
   document.getElementById('pgames-menu').style.display='grid';
